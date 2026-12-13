@@ -102,9 +102,9 @@ const App = {
       if (exists.length) continue;
 
       SQLiteManager.run(
-        `INSERT INTO users (name, email, password, role, group_name, status, xp, avatar)
-         VALUES (?, ?, ?, 'alumno', ?, 'activo', 0, '🦊')`,
-        [fullName, email, nia, group]
+        `INSERT INTO users (name, email, password, role, group_name, status, xp, avatar, nia)
+         VALUES (?, ?, ?, 'alumno', ?, 'activo', 0, '🦊', ?)`,
+        [fullName, nia, nia, group, nia]
       );
       added++;
     }
@@ -176,9 +176,9 @@ const App = {
 
   handleLogin(e) {
     e.preventDefault();
-    const email = document.getElementById('login-email').value.trim().toLowerCase();
+    const loginId = document.getElementById('login-email').value.trim().toLowerCase();
     const password = document.getElementById('login-pass').value;
-    const rows = SQLiteManager.query('SELECT * FROM users WHERE lower(email) = ? AND password = ?', [email, password]);
+    const rows = SQLiteManager.query('SELECT * FROM users WHERE (lower(email) = ? OR lower(nia) = ?) AND password = ?', [loginId, loginId, password]);
     if (!rows.length) {
       this.toast('❌ Correo o contraseña incorrectos');
       return;
@@ -203,21 +203,20 @@ const App = {
     e.preventDefault();
     const name = document.getElementById('reg-name').value.trim();
     const email = document.getElementById('reg-email').value.trim().toLowerCase();
-    const password = document.getElementById('reg-pass').value;
-    const role = document.getElementById('reg-role').value;
-    const group = document.getElementById('reg-group').value;
-    const avatar = document.getElementById('reg-avatar').value;
+    const nia = (document.getElementById('reg-nia')?.value || '').trim();
+    const password = nia && role === 'alumno' ? nia : document.getElementById('reg-pass').value;
+    const loginUser = nia && role === 'alumno' ? nia : email;
 
-    const exists = SQLiteManager.query('SELECT id FROM users WHERE lower(email) = ?', [email]);
+    const exists = SQLiteManager.query('SELECT id FROM users WHERE lower(email) = ? OR (nia != "" AND lower(nia) = ?)', [loginUser, nia.toLowerCase()]);
     if (exists.length) {
-      this.toast('⚠️ Ese correo ya está registrado.');
+      this.toast('⚠️ Aquest usuari/NIA ja està registrat.');
       return;
     }
 
     SQLiteManager.run(
-      `INSERT INTO users (name, email, password, role, group_name, status, xp, avatar)
-       VALUES (?, ?, ?, ?, ?, 'espera', 0, ?)`,
-      [name, email, password, role, group, avatar]
+      `INSERT INTO users (name, email, password, role, group_name, status, xp, avatar, nia)
+       VALUES (?, ?, ?, ?, ?, 'espera', 0, ?, ?)`,
+      [name, loginUser, password, role, group, avatar, nia]
     );
     this.toast('✅ Registro enviado. Quedas en estado "espera" hasta que el profesor te apruebe.');
     this.authMode = 'login';
@@ -279,8 +278,8 @@ const App = {
           ${this.authMode === 'login' ? `
             <form onsubmit="App.handleLogin(event)">
               <div class="form-group">
-                <label>Correo electrónico</label>
-                <input id="login-email" type="email" class="form-control" required placeholder="tu.correo@edu.gva.es" />
+                <label>Usuari (NIA) o Correu electrònic</label>
+                <input id="login-email" type="text" class="form-control" required placeholder="El teu NIA o correu" />
               </div>
               <div class="form-group">
                 <label>Contraseña</label>
@@ -291,12 +290,18 @@ const App = {
           ` : `
             <form onsubmit="App.handleRegister(event)">
               <div class="form-group">
-                <label>Nombre completo</label>
-                <input id="reg-name" type="text" class="form-control" required placeholder="Ej: Alex Navarro" />
+                <label>Nom complet</label>
+                <input id="reg-name" type="text" class="form-control" required placeholder="Ex: Alex Navarro" />
               </div>
-              <div class="form-group">
-                <label>Correo electrónico</label>
-                <input id="reg-email" type="email" class="form-control" required placeholder="alex@edu.gva.es" />
+              <div class="grid grid-2">
+                <div class="form-group">
+                  <label>NIA (per a alumnat)</label>
+                  <input id="reg-nia" type="text" class="form-control" placeholder="Ex: 10293847" />
+                </div>
+                <div class="form-group">
+                  <label>Correu electrònic</label>
+                  <input id="reg-email" type="email" class="form-control" required placeholder="alex@edu.gva.es" />
+                </div>
               </div>
               <div class="grid grid-2">
                 <div class="form-group">
@@ -584,6 +589,25 @@ const App = {
       </div>`;
   },
 
+  updateStudentData(e, studentId) {
+    e.preventDefault();
+    const name = document.getElementById('ed-st-name').value.trim();
+    const alias = document.getElementById('ed-st-alias').value.trim();
+    const nia = document.getElementById('ed-st-nia').value.trim();
+    SQLiteManager.run('UPDATE users SET name = ?, alias = ?, nia = ? WHERE id = ?', [name, alias, nia, studentId]);
+    this.toast('💾 Dades de l\'alumne actualitzades');
+    this.render();
+  },
+
+  resetStudentCredentials(studentId) {
+    const rows = SQLiteManager.query('SELECT nia, email FROM users WHERE id = ?', [studentId]);
+    if (!rows.length) return;
+    const nia = (rows[0].nia || rows[0].email || '12345').trim();
+    SQLiteManager.run('UPDATE users SET email = ?, password = ? WHERE id = ?', [nia, nia, studentId]);
+    this.toast(`🔄 Usuari i contrasenya resetejats a: ${nia}`);
+    this.render();
+  },
+
   renderStudentDetailCard(studentId) {
     const rows = SQLiteManager.query('SELECT * FROM users WHERE id = ?', [studentId]);
     if (!rows.length) return '';
@@ -600,7 +624,18 @@ const App = {
           <button class="btn btn-sm" onclick="App.selectedStudentId=null;App.render()">✖️ Cerrar detalle</button>
         </div>
         <p><b>Nivel:</b> ${reward.badge} ${reward.title} · <b>XP Total:</b> ${st.xp} XP · <b>Retos completados:</b> ${done.length}</p>
-        <p><b>🕒 Última conexión:</b> ${lastSeenText} · <b>⏱️ Tiempo acumulado:</b> ${this.formatDuration(st.total_seconds)}</p>
+        <p><b>🕒 Última connexió:</b> ${lastSeenText} · <b>⏱️ Temps acumulat:</b> ${this.formatDuration(st.total_seconds)}</p>
+        <form onsubmit="App.updateStudentData(event, ${st.id})" style="background:#fff;padding:0.75rem;border:2px solid #1e1b4b;border-radius:12px;margin-bottom:0.75rem">
+          <div class="grid grid-3">
+            <div class="form-group" style="margin-bottom:0.5rem"><label>Nom</label><input id="ed-st-name" class="form-control" value="${st.name}" required /></div>
+            <div class="form-group" style="margin-bottom:0.5rem"><label>Àlies</label><input id="ed-st-alias" class="form-control" value="${st.alias || ''}" /></div>
+            <div class="form-group" style="margin-bottom:0.5rem"><label>NIA</label><input id="ed-st-nia" class="form-control" value="${st.nia || ''}" /></div>
+          </div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+            <button type="submit" class="btn btn-secondary btn-sm">💾 Guardar dades</button>
+            <button type="button" class="btn btn-accent btn-sm" onclick="App.resetStudentCredentials(${st.id})">🔄 Resetear usuari i clau al NIA</button>
+          </div>
+        </form>
         ${done.length ? `
           <div class="table-wrap">
             <table>
