@@ -229,6 +229,19 @@ const App = {
     this.render();
   },
 
+  deleteUser(userId) {
+    if (userId === this.user.id) {
+      this.toast('⚠️ No pots eliminar el teu propi usuari.');
+      return;
+    }
+    SQLiteManager.run('DELETE FROM progress WHERE user_id = ?', [userId]);
+    SQLiteManager.run('DELETE FROM typing_scores WHERE user_id = ?', [userId]);
+    SQLiteManager.run('DELETE FROM users WHERE id = ?', [userId]);
+    if (this.selectedStudentId === userId) this.selectedStudentId = null;
+    this.toast('🗑️ Usuari eliminat correctament');
+    this.render();
+  },
+
   changePassword(e) {
     e.preventDefault();
     const p1 = document.getElementById('new-pass-1').value;
@@ -634,6 +647,9 @@ const App = {
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
             <button type="submit" class="btn btn-secondary btn-sm">💾 Guardar dades</button>
             <button type="button" class="btn btn-accent btn-sm" onclick="App.resetStudentCredentials(${st.id})">🔄 Resetear usuari i clau al NIA</button>
+            ${st.role !== 'superadmin' && (this.user.role === 'superadmin' || st.role === 'alumno')
+              ? `<button type="button" class="btn btn-primary btn-sm" onclick="App.deleteUser(${st.id})">🗑️ Eliminar usuari</button>`
+              : ''}
           </div>
         </form>
         ${done.length ? `
@@ -752,7 +768,7 @@ const App = {
         <h3>📊 Estadísticas y Gestión de Grupos (haz clic en un alumno para ver su evolución)</h3>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Usuario</th><th>Rol</th><th>Grupo (Cambiar)</th><th>Estado</th><th>XP</th><th>Nivel</th></tr></thead>
+            <thead><tr><th>Usuario</th><th>Rol</th><th>Grupo (Cambiar)</th><th>Estado</th><th>XP</th><th>Nivel</th><th>Acció</th></tr></thead>
             <tbody>
               ${users.map(u => {
                 const r = this.getReward(u.xp);
@@ -774,6 +790,11 @@ const App = {
                     <td><span class="pill ${u.status === 'activo' ? 'pill-ok' : 'pill-wait'}">${u.status}</span></td>
                     <td><b>${u.xp} XP</b></td>
                     <td>${r.badge} ${r.title}</td>
+                    <td>
+                      ${u.role !== 'superadmin' && (isSuper || u.role === 'alumno')
+                        ? `<button class="btn btn-primary btn-sm" style="padding:0.2rem 0.5rem" onclick="App.deleteUser(${u.id})">🗑️</button>`
+                        : ''}
+                    </td>
                   </tr>`;
               }).join('')}
             </tbody>
