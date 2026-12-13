@@ -346,7 +346,7 @@ const App = {
         </div>
         <div class="topbar-actions">
           <span class="pill pill-xp">${reward.badge} ${this.user.xp} XP · ${reward.title}</span>
-          <span class="pill pill-role">${this.user.avatar} ${this.user.name} (${effectiveRole.toUpperCase()})</span>
+          <span class="pill pill-role">${this.user.avatar} ${this.user.alias || this.user.name} (${effectiveRole.toUpperCase()})</span>
           ${canSwitch ? `
             <button class="btn btn-purple btn-sm" onclick="App.toggleStudentView()">
               ${this.viewAsStudent ? '🔙 Volver a mi panel' : '🎒 Vista Alumno'}
@@ -434,6 +434,7 @@ const App = {
         <button class="btn ${this.unitTab === 'challenges' ? 'btn-primary' : ''}" onclick="App.unitTab='challenges';App.render()">🏆 Retos Prácticos (${visibleChallenges.length})</button>
       </div>
       ${this.unitTab === 'study' ? `
+        ${u.id === 'u0' ? Onboarding.render() : ''}
         <div class="card">
           <h3>📚 Teoría clave</h3>
           <ul>${u.study.theory.map(t => `<li>${t}</li>`).join('')}</ul>

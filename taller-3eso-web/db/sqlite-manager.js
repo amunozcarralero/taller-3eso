@@ -32,6 +32,7 @@ const SQLiteManager = {
       try { this.db.run(`ALTER TABLE progress ADD COLUMN submission_url TEXT DEFAULT '';`); } catch (e) {}
       try { this.db.run(`ALTER TABLE users ADD COLUMN last_seen TEXT DEFAULT '';`); } catch (e) {}
       try { this.db.run(`ALTER TABLE users ADD COLUMN total_seconds INTEGER DEFAULT 0;`); } catch (e) {}
+      try { this.db.run(`ALTER TABLE users ADD COLUMN alias TEXT DEFAULT '';`); } catch (e) {}
     } else {
       this.db = new this.SQL.Database();
       this.createSchema();
@@ -52,6 +53,7 @@ const SQLiteManager = {
         status TEXT NOT NULL CHECK(status IN ('activo', 'espera', 'rechazado')),
         xp INTEGER DEFAULT 0,
         avatar TEXT DEFAULT '🦊',
+        alias TEXT DEFAULT '',
         last_seen TEXT DEFAULT '',
         total_seconds INTEGER DEFAULT 0,
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
