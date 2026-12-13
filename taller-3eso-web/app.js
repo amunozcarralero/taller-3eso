@@ -269,12 +269,12 @@ const App = {
         <div class="auth-card">
           <div style="text-align:center;margin-bottom:1.25rem">
             <div class="brand-logo" style="margin:0 auto 0.6rem">🚀</div>
-            <h1>Taller 3º ESO · Misión Digital</h1>
-            <p style="color:var(--muted);font-weight:700;margin:0">Aules ESO convertido en aventura interactiva</p>
+            <h1>Taller d'aprofundiment - 3º ESO</h1>
+            <p style="color:var(--muted);font-weight:700;margin:0">Aules ESO convertit en aventura interactiva</p>
           </div>
           <div class="auth-tabs">
             <button class="btn ${this.authMode === 'login' ? 'btn-primary' : ''}" onclick="App.authMode='login';App.render()">🔑 Entrar</button>
-            <button class="btn ${this.authMode === 'register' ? 'btn-secondary' : ''}" onclick="App.authMode='register';App.render()">📝 Registrarse</button>
+            <button class="btn ${this.authMode === 'register' ? 'btn-secondary' : ''}" onclick="App.authMode='register';App.render()">📝 Registrar-se</button>
           </div>
           ${this.authMode === 'login' ? `
             <form onsubmit="App.handleLogin(event)">
@@ -340,8 +340,8 @@ const App = {
         <div class="brand" onclick="App.page='dashboard';App.selectedStudentId=null;App.render()">
           <div class="brand-logo">🚀</div>
           <div>
-            <div class="brand-title">Taller 3º ESO</div>
-            <div class="brand-sub">Misión Digital · Alfonso Muñoz</div>
+            <div class="brand-title">Taller d'aprofundiment - 3º ESO</div>
+            <div class="brand-sub">Missió Digital · Alfonso Muñoz</div>
           </div>
         </div>
         <div class="topbar-actions">
@@ -351,9 +351,9 @@ const App = {
             <button class="btn btn-purple btn-sm" onclick="App.toggleStudentView()">
               ${this.viewAsStudent ? '🔙 Volver a mi panel' : '🎒 Vista Alumno'}
             </button>` : ''}
-          <button class="btn btn-sm" onclick="App.page='ranking';App.render()">🏆 Ranking</button>
-          <button class="btn btn-sm" onclick="App.page='profile';App.render()">👤 Mi Perfil</button>
-          <button class="btn btn-primary btn-sm" onclick="App.logout()">🚪 Salir</button>
+          <button class="btn btn-sm" onclick="App.page='ranking';App.render()">🏆 Rànquing</button>
+          <button class="btn btn-sm" onclick="App.page='profile';App.render()">👤 El meu Perfil</button>
+          <button class="btn btn-primary btn-sm" onclick="App.logout()">🚪 Eixir</button>
         </div>
       </header>`;
   },
@@ -370,8 +370,8 @@ const App = {
 
     return `
       <section class="card" style="margin-bottom:1.5rem;background:linear-gradient(135deg,#fff,#e0f2fe)">
-        <h2>¡Hola, ${this.user.avatar} ${this.user.name}! (${this.user.group_name})</h2>
-        <p style="margin:0.25rem 0">Has completado <b>${completedVisible} de ${visibleChallenges.length} retos disponibles</b> (${pct}%).</p>
+        <h2>Hola, ${this.user.avatar} ${this.user.alias || this.user.name}! (${this.user.group_name})</h2>
+        <p style="margin:0.25rem 0">Has completat <b>${completedVisible} de ${visibleChallenges.length} reptes disponibles</b> (${pct}%).</p>
         <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
       </section>
       <div class="grid grid-3">

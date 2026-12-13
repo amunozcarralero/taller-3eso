@@ -1,5 +1,6 @@
 const Onboarding = {
   step: 'avatar', // 'avatar' | 'tour'
+  avatarTab: 'cara', // 'cara' | 'pelo' | 'ojos' | 'extras'
   tourIndex: 0,
   cfg: {
     sex: 'chico',
@@ -7,8 +8,11 @@ const Onboarding = {
     hairColor: '#3b2f2f',
     hairLen: 'corto',
     eyes: 'normal',
+    mouth: 'sonrisa',
     nose: 'redonda',
-    glasses: 'no'
+    glasses: 'no',
+    bg: '#e0f2fe',
+    shirt: '#ff595e'
   },
 
   badWords: ['tonto', 'idiota', 'imbecil', 'puta', 'mierda', 'cabron', 'gilipollas', 'subnormal', 'capullo', 'zorra'],
@@ -16,72 +20,99 @@ const Onboarding = {
   tourSteps: [
     {
       icon: '⌨️',
-      title: '1. El Gimnàs Mecanogràfic',
+      title: '1. Entra al Gimnàs Mecanogràfic',
       color: '#ffca3a',
-      desc: 'Tu primera parada diaria. Tiene 50 ejercicios súper progresivos (desde colocar los índices en F y J hasta escribir textos completos), teclado ilustrado con colores por dedo, juegos contrarreloj y su propio Ranking.'
+      desc: 'Tu primera parada diaria: 50 ejercicios progresivos, teclado de colores por dedo y juegos contrarreloj.',
+      actionLabel: '⌨️ Abrir Gimnàs Mecanogràfic',
+      actionPage: 'typing'
     },
     {
       icon: '📚',
-      title: '2. Unidades y Simulaciones',
+      title: '2. Explora las Unidades y Tareas',
       color: '#00bbf9',
-      desc: 'Cada unidad tiene una zona de Estudio con la teoría clave, instrucciones exactas y simulaciones interactivas (conversor binario, fórmulas de Calc, radar anti-phishing, filtros GIMP...).'
-    },
-    {
-      icon: '🏆',
-      title: '3. Retos y Entregas en OneDrive',
-      color: '#8ac926',
-      desc: 'Las prácticas se presentan como Retos. Al abrir un reto verás su enunciado, un botón de Ayuda paso a paso y un espacio para pegar el enlace de tu archivo en OneDrive.'
+      desc: 'Aquí encontrarás todas las unidades del curso, la teoría, simulaciones interactivas y los retos para entregar por OneDrive.',
+      actionLabel: '📚 Ir a Unidades y Tareas',
+      actionPage: 'dashboard'
     },
     {
       icon: '🥇',
-      title: '4. Ranking y Recompensas',
+      title: '3. Mira tu puesto en el Ranking',
       color: '#ff70a6',
-      desc: 'Cada reto y ejercicio suma XP para subir de nivel (de Novato Digital a Leyenda 3º ESO). Puedes consultar el Ranking de tu aula o el Ranking Global de todo 3º ESO.'
+      desc: 'Comprueba cómo ya apareces en la clasificación de tu aula y en el Ranking Global de 3º ESO.',
+      actionLabel: '🏆 Ver mi puesto en el Ranking',
+      actionPage: 'ranking'
     }
   ],
 
+  randomizeAvatar() {
+    const skins = ['#fde2c4', '#f6d5b0', '#d99b66', '#8d5524'];
+    const hairs = ['#3b2f2f', '#1e1b4b', '#f4d03f', '#ff595e', '#6a4c93'];
+    const lens = ['corto', 'largo', 'rapado'];
+    const eyes = ['normal', 'feliz', 'guino'];
+    const mouths = ['sonrisa', 'risa', 'serio'];
+    const shirts = ['#ff595e', '#1982c4', '#8ac926', '#6a4c93', '#ffca3a'];
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    this.cfg.skin = pick(skins);
+    this.cfg.hairColor = pick(hairs);
+    this.cfg.hairLen = pick(lens);
+    this.cfg.eyes = pick(eyes);
+    this.cfg.mouth = pick(mouths);
+    this.cfg.shirt = pick(shirts);
+    this.cfg.glasses = Math.random() > 0.6 ? 'si' : 'no';
+    App.render();
+  },
+
   renderAvatarSVG() {
-    const { skin, hairColor, hairLen, eyes, nose, glasses } = this.cfg;
+    const { skin, hairColor, hairLen, eyes, mouth, nose, glasses, bg, shirt } = this.cfg;
     const hairBack = hairLen === 'largo'
-      ? `<rect x="32" y="25" width="76" height="85" rx="30" fill="${hairColor}" stroke="#1e1b4b" stroke-width="3"/>`
+      ? `<rect x="30" y="25" width="80" height="88" rx="32" fill="${hairColor}" stroke="#1e1b4b" stroke-width="3"/>`
       : '';
     const hairTop = hairLen === 'rapado'
       ? `<path d="M38 55 Q70 25 102 55" fill="none" stroke="${hairColor}" stroke-width="8" stroke-linecap="round"/>`
-      : `<path d="M35 60 Q70 15 105 60 Q90 42 70 44 Q50 42 35 60 Z" fill="${hairColor}" stroke="#1e1b4b" stroke-width="3"/>`;
+      : `<path d="M34 60 Q70 12 106 60 Q90 40 70 42 Q50 40 34 60 Z" fill="${hairColor}" stroke="#1e1b4b" stroke-width="3"/>`;
 
     const eyesSvg = eyes === 'feliz'
-      ? `<path d="M50 68 Q56 62 62 68" fill="none" stroke="#1e1b4b" stroke-width="3" stroke-linecap="round"/>
-         <path d="M78 68 Q84 62 90 68" fill="none" stroke="#1e1b4b" stroke-width="3" stroke-linecap="round"/>`
+      ? `<path d="M50 68 Q56 61 62 68" fill="none" stroke="#1e1b4b" stroke-width="3" stroke-linecap="round"/>
+         <path d="M78 68 Q84 61 90 68" fill="none" stroke="#1e1b4b" stroke-width="3" stroke-linecap="round"/>`
       : eyes === 'guino'
-      ? `<circle cx="56" cy="68" r="4.5" fill="#1e1b4b"/>
-         <path d="M78 68 Q84 62 90 68" fill="none" stroke="#1e1b4b" stroke-width="3" stroke-linecap="round"/>`
-      : `<circle cx="56" cy="68" r="4.5" fill="#1e1b4b"/><circle cx="84" cy="68" r="4.5" fill="#1e1b4b"/>`;
+      ? `<circle cx="56" cy="68" r="5" fill="#1e1b4b"/><circle cx="57.5" cy="66.5" r="1.5" fill="#fff"/>
+         <path d="M78 68 Q84 61 90 68" fill="none" stroke="#1e1b4b" stroke-width="3" stroke-linecap="round"/>`
+      : `<circle cx="56" cy="68" r="5" fill="#1e1b4b"/><circle cx="57.5" cy="66.5" r="1.5" fill="#fff"/>
+         <circle cx="84" cy="68" r="5" fill="#1e1b4b"/><circle cx="85.5" cy="66.5" r="1.5" fill="#fff"/>`;
+
+    const mouthSvg = mouth === 'risa'
+      ? `<path d="M55 88 Q70 105 85 88 Z" fill="#fff" stroke="#1e1b4b" stroke-width="2.5"/>`
+      : mouth === 'serio'
+      ? `<line x1="60" y1="92" x2="80" y2="92" stroke="#1e1b4b" stroke-width="3" stroke-linecap="round"/>`
+      : `<path d="M57 90 Q70 101 83 90" fill="none" stroke="#1e1b4b" stroke-width="3" stroke-linecap="round"/>`;
 
     const noseSvg = nose === 'picuda'
-      ? `<path d="M70 72 L75 82 L67 82" fill="none" stroke="#1e1b4b" stroke-width="2.5" stroke-linecap="round"/>`
-      : `<circle cx="70" cy="80" r="3.5" fill="#d97757"/>`;
+      ? `<path d="M70 71 L75 81 L67 81" fill="none" stroke="#1e1b4b" stroke-width="2.5" stroke-linecap="round"/>`
+      : `<circle cx="70" cy="79" r="3.5" fill="#d97757"/>`;
 
     const glassesSvg = glasses === 'si'
-      ? `<rect x="45" y="59" width="22" height="16" rx="4" fill="none" stroke="#1e1b4b" stroke-width="3"/>
-         <rect x="73" y="59" width="22" height="16" rx="4" fill="none" stroke="#1e1b4b" stroke-width="3"/>
+      ? `<rect x="44" y="59" width="23" height="17" rx="4" fill="rgba(255,255,255,0.25)" stroke="#1e1b4b" stroke-width="3"/>
+         <rect x="73" y="59" width="23" height="17" rx="4" fill="rgba(255,255,255,0.25)" stroke="#1e1b4b" stroke-width="3"/>
          <line x1="67" y1="67" x2="73" y2="67" stroke="#1e1b4b" stroke-width="3"/>`
       : '';
 
     return `
-      <svg width="140" height="140" viewBox="0 0 140 140" style="background:#e0f2fe;border:3px solid #1e1b4b;border-radius:20px">
+      <svg width="150" height="150" viewBox="0 0 140 140" style="background:${bg};border:3px solid #1e1b4b;border-radius:22px;box-shadow:4px 4px 0 #1e1b4b">
+        <path d="M30 140 Q70 105 110 140 Z" fill="${shirt}" stroke="#1e1b4b" stroke-width="3"/>
         ${hairBack}
         <circle cx="70" cy="74" r="34" fill="${skin}" stroke="#1e1b4b" stroke-width="3"/>
         ${hairTop}
         ${eyesSvg}
         ${glassesSvg}
         ${noseSvg}
-        <path d="M57 92 Q70 102 83 92" fill="none" stroke="#1e1b4b" stroke-width="3" stroke-linecap="round"/>
+        ${mouthSvg}
       </svg>`;
   },
 
   saveAvatarAndAlias(e) {
     e.preventDefault();
     const alias = document.getElementById('ob-alias').value.trim();
+    const email = document.getElementById('ob-email').value.trim().toLowerCase();
     const lower = alias.toLowerCase();
     if (this.badWords.some(w => lower.includes(w))) {
       SQLiteManager.run('UPDATE users SET xp = MAX(0, xp - 20) WHERE id = ?', [App.user.id]);
@@ -90,9 +121,9 @@ const Onboarding = {
       App.render();
       return;
     }
-    SQLiteManager.run('UPDATE users SET alias = ? WHERE id = ?', [alias, App.user.id]);
+    SQLiteManager.run('UPDATE users SET alias = ?, email = ? WHERE id = ?', [alias, email, App.user.id]);
     App.refreshUser();
-    App.toast(`🎉 ¡Avatar y alias "${alias}" guardados!`);
+    App.toast(`🎉 ¡Avatar, alias "${alias}" y correo guardados!`);
     this.step = 'tour';
     this.tourIndex = 0;
     App.render();
@@ -113,7 +144,10 @@ const Onboarding = {
           <div class="grid grid-2" style="align-items:center">
             <div style="text-align:center">
               ${this.renderAvatarSVG()}
-              <p style="font-weight:800;margin-top:0.5rem">${App.user.alias ? `Alias actual: ${App.user.alias}` : 'Personaliza tu personaje'}</p>
+              <div style="margin-top:0.6rem">
+                <button type="button" class="btn btn-accent btn-sm" onclick="Onboarding.randomizeAvatar()">🎲 Aleatorio (Cartoonify)</button>
+              </div>
+              <p style="font-weight:800;margin-top:0.4rem">${App.user.alias ? `Alias actual: ${App.user.alias}` : 'Personaliza tu personaje'}</p>
             </div>
             <form onsubmit="Onboarding.saveAvatarAndAlias(event)">
               <div class="grid grid-2">
@@ -173,11 +207,17 @@ const Onboarding = {
                   </div>
                 </div>
               </div>
-              <div class="form-group">
-                <label>Tu Alias (respeta siempre a los demás o habrá sanción de -20 XP)</label>
-                <input id="ob-alias" type="text" class="form-control" value="${App.user.alias || ''}" placeholder="Ej: CyberFox3A" required />
+              <div class="grid grid-2">
+                <div class="form-group">
+                  <label>Tu Alias (sin faltas de respeto)</label>
+                  <input id="ob-alias" type="text" class="form-control" value="${App.user.alias || ''}" placeholder="Ej: CyberFox3A" required />
+                </div>
+                <div class="form-group">
+                  <label>Tu Correo Electrónico</label>
+                  <input id="ob-email" type="email" class="form-control" value="${App.user.email || ''}" required />
+                </div>
               </div>
-              <button type="submit" class="btn btn-success">💾 Guardar Avatar y Continuar al Tour ➡️</button>
+              <button type="submit" class="btn btn-success">💾 Guardar Avatar, Alias y Correo ➡️</button>
             </form>
           </div>
         ` : `
@@ -185,11 +225,16 @@ const Onboarding = {
             <div style="font-size:3rem">${this.tourSteps[this.tourIndex].icon}</div>
             <h3>${this.tourSteps[this.tourIndex].title}</h3>
             <p style="font-weight:700;max-width:600px;margin:0.5rem auto 1rem">${this.tourSteps[this.tourIndex].desc}</p>
+            <div style="margin-bottom:1rem">
+              <button class="btn btn-accent" onclick="App.page='${this.tourSteps[this.tourIndex].actionPage}';App.render()">
+                ${this.tourSteps[this.tourIndex].actionLabel}
+              </button>
+            </div>
             <div style="display:flex;justify-content:center;gap:0.75rem">
               <button class="btn btn-sm" ${this.tourIndex === 0 ? 'disabled' : ''} onclick="Onboarding.tourIndex--;App.render()">⬅️ Anterior</button>
               ${this.tourIndex < this.tourSteps.length - 1
-                ? `<button class="btn btn-primary btn-sm" onclick="Onboarding.tourIndex++;App.render()">Siguiente ➡️</button>`
-                : `<button class="btn btn-success btn-sm" onclick="App.toast('🎉 ¡Tour completado! Ya conoces toda la web.');App.page='typing';App.render()">⌨️ ¡Ir al Gimnàs Mecanogràfic!</button>`}
+                ? `<button class="btn btn-primary btn-sm" onclick="Onboarding.tourIndex++;App.render()">Siguiente paso ➡️</button>`
+                : `<button class="btn btn-success btn-sm" onclick="App.toast('🎉 ¡Tour completado!');App.page='ranking';App.render()">🏆 Ir al Ranking ahora</button>`}
             </div>
           </div>
         `}
