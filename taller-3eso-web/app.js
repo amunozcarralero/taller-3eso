@@ -242,6 +242,26 @@ const App = {
     this.render();
   },
 
+  addTeacher(e) {
+    e.preventDefault();
+    const name = document.getElementById('new-t-name').value.trim();
+    const email = document.getElementById('new-t-email').value.trim().toLowerCase();
+    const password = document.getElementById('new-t-pass').value;
+    const group = document.getElementById('new-t-group').value;
+    const exists = SQLiteManager.query('SELECT id FROM users WHERE lower(email) = ?', [email]);
+    if (exists.length) {
+      this.toast('⚠️ Aquest correu ja està registrat.');
+      return;
+    }
+    SQLiteManager.run(
+      `INSERT INTO users (name, email, password, role, group_name, status, xp, avatar)
+       VALUES (?, ?, ?, 'profesor', ?, 'activo', 500, '🦉')`,
+      [name, email, password, group]
+    );
+    this.toast(`🦉 Professor/a ${name} registrat/da en ${group}`);
+    this.render();
+  },
+
   changePassword(e) {
     e.preventDefault();
     const p1 = document.getElementById('new-pass-1').value;
@@ -718,6 +738,19 @@ const App = {
               <input type="file" accept=".sqlite,.db" style="display:none" onchange="SQLiteManager.importFile(this.files[0]).then(()=>{App.toast('Base SQLite cargada');App.render();})" />
             </label>
           </div>
+        </div>
+
+        <div class="card" style="margin-bottom:1.25rem">
+          <h3>🦉 Registrar nou Professor/a</h3>
+          <form onsubmit="App.addTeacher(event)" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:flex-end">
+            <input id="new-t-name" class="form-control" style="flex:1;min-width:150px" placeholder="Nom complet" required />
+            <input id="new-t-email" type="email" class="form-control" style="flex:1;min-width:170px" placeholder="Correu @edu.gva.es" required />
+            <input id="new-t-pass" type="password" class="form-control" style="width:130px" placeholder="Contrasenya" required />
+            <select id="new-t-group" class="form-control" style="width:auto">
+              ${GROUPS.map(g => `<option value="${g}">${g}</option>`).join('')}
+            </select>
+            <button type="submit" class="btn btn-success btn-sm">➕ Registrar Professor</button>
+          </form>
         </div>
       ` : ''}
 
