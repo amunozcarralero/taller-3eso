@@ -18,6 +18,17 @@ const SQLiteManager = {
       this.db = new this.SQL.Database(bytes);
       this.db.run(`CREATE TABLE IF NOT EXISTS hidden_challenges (challenge_id TEXT PRIMARY KEY);`);
       this.db.run(`CREATE TABLE IF NOT EXISTS course_data (id INTEGER PRIMARY KEY, json_data TEXT NOT NULL);`);
+      this.db.run(`CREATE TABLE IF NOT EXISTS hidden_typing (exercise_id INTEGER PRIMARY KEY);`);
+      this.db.run(`CREATE TABLE IF NOT EXISTS typing_scores (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        exercise_id INTEGER NOT NULL,
+        wpm INTEGER NOT NULL,
+        accuracy INTEGER NOT NULL,
+        errors INTEGER NOT NULL,
+        score INTEGER NOT NULL,
+        completed_at TEXT DEFAULT CURRENT_TIMESTAMP
+      );`);
       try { this.db.run(`ALTER TABLE progress ADD COLUMN submission_url TEXT DEFAULT '';`); } catch (e) {}
       try { this.db.run(`ALTER TABLE users ADD COLUMN last_seen TEXT DEFAULT '';`); } catch (e) {}
       try { this.db.run(`ALTER TABLE users ADD COLUMN total_seconds INTEGER DEFAULT 0;`); } catch (e) {}
@@ -64,6 +75,21 @@ const SQLiteManager = {
       CREATE TABLE IF NOT EXISTS course_data (
         id INTEGER PRIMARY KEY,
         json_data TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS hidden_typing (
+        exercise_id INTEGER PRIMARY KEY
+      );
+
+      CREATE TABLE IF NOT EXISTS typing_scores (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        exercise_id INTEGER NOT NULL,
+        wpm INTEGER NOT NULL,
+        accuracy INTEGER NOT NULL,
+        errors INTEGER NOT NULL,
+        score INTEGER NOT NULL,
+        completed_at TEXT DEFAULT CURRENT_TIMESTAMP
       );
     `);
   },

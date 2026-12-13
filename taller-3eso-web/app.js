@@ -82,6 +82,36 @@ const App = {
     this.render();
   },
 
+  importItacaStudents(e, defaultGroup) {
+    e.preventDefault();
+    const raw = document.getElementById('itaca-list').value.trim();
+    const groupEl = document.getElementById('itaca-group');
+    const group = groupEl ? groupEl.value : defaultGroup;
+    if (!raw) return;
+
+    const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+    let added = 0;
+    for (const line of lines) {
+      // Formato esperado: "Apellidos, Nombre NIA" (separado por espacio o tabulador al final)
+      const match = line.match(/^(.+?)\s+(\d{5,12})$/);
+      if (!match) continue;
+      const fullName = match[1].trim();
+      const nia = match[2].trim();
+      const email = `${nia}@alu.edu.gva.es`;
+      const exists = SQLiteManager.query('SELECT id FROM users WHERE lower(email) = ?', [email]);
+      if (exists.length) continue;
+
+      SQLiteManager.run(
+        `INSERT INTO users (name, email, password, role, group_name, status, xp, avatar)
+         VALUES (?, ?, ?, 'alumno', ?, 'activo', 0, '🦊')`,
+        [fullName, email, nia, group]
+      );
+      added++;
+    }
+    this.toast(`📥 ${added} alumnos importados en ${group} (usuario: NIA@alu.edu.gva.es / clave: NIA)`);
+    this.render();
+  },
+
   refreshUser() {
     if (!this.user) return;
     const rows = SQLiteManager.query('SELECT * FROM users WHERE id = ?', [this.user.id]);
@@ -223,6 +253,7 @@ const App = {
     const effectiveRole = this.viewAsStudent ? 'alumno' : this.user.role;
     let body = '';
     if (this.page === 'unit') body = this.renderUnit();
+    else if (this.page === 'typing') body = TypingGym.render();
     else if (this.page === 'profile') body = this.renderProfile();
     else if (this.page === 'ranking') body = this.renderRanking();
     else {
@@ -344,6 +375,22 @@ const App = {
         <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
       </section>
       <div class="grid grid-3">
+        <article class="card unit-card" onclick="App.page='typing';App.render()">
+          <div>
+            <div class="unit-banner" style="background:#ffca3a">
+              <span>⌨️</span>
+              <span class="pill">GIMNÀS</span>
+            </div>
+            <h3>Gimnàs mecanogràfic</h3>
+            <p style="font-size:0.9rem;color:var(--muted)">Curs progressiu de 50 exercicis de mecanografia, il·lustració de dits, jocs i ranking propi.</p>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-weight:800;font-size:0.85rem;margin-top:0.75rem">
+              <span>🎯 50 exercicis + Jocs</span>
+              <span>Entrar ➡️</span>
+            </div>
+          </div>
+        </article>
         ${units.map(u => {
           const uVisible = u.challenges.filter(c => !hiddenSet.has(c.id));
           const uDone = uVisible.filter(c => doneSet.has(c.id)).length;
@@ -623,6 +670,25 @@ const App = {
       ` : ''}
 
       <div class="card" style="margin-bottom:1.25rem">
+        <h3>📥 Importar Alumnos desde ITACA (Listado rápido)</h3>
+        <p style="font-size:0.9rem;color:var(--muted);margin-top:0">Pega una línea por alumno con el formato: <code>Apellidos, Nombre NIA</code>. Se crearán activos con correo <code>NIA@alu.edu.gva.es</code> y contraseña su <code>NIA</code>.</p>
+        <form onsubmit="App.importItacaStudents(event, '${this.user.group_name}')">
+          ${isSuper ? `
+            <div class="form-group">
+              <label>Grupo destino</label>
+              <select id="itaca-group" class="form-control" style="max-width:220px">
+                ${GROUPS.map(g => `<option value="${g}">${g}</option>`).join('')}
+              </select>
+            </div>
+          ` : ''}
+          <div class="form-group">
+            <textarea id="itaca-list" class="form-control" rows="4" placeholder="García López, Lucía 10293847&#10;Pérez Martínez, Mateo 56473829" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-success btn-sm">➕ Importar Alumnos</button>
+        </form>
+      </div>
+
+      <div class="card" style="margin-bottom:1.25rem">
         <h3>⏳ Solicitudes en Espera de Aprobación</h3>
         ${waiting.length ? `
           <div class="table-wrap">
@@ -704,7 +770,28 @@ const App = {
           </table>
         </div>
       </div>
-      ${this.renderCourseEditor()}`;
+      ${this.renderCourseEditor()}
+      ${this.renderTypingAdmin()}`;
+  },
+
+  renderTypingAdmin() {
+    const hidden = TypingGym.getHiddenSet();
+    return `
+      <div class="card" style="margin-top:1.25rem">
+        <h3>⌨️ Activar / Desactivar Ejercicios del Gimnàs Mecanogràfic (50)</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0.5rem;max-height:300px;overflow-y:auto;padding:0.25rem">
+          ${TYPING_EXERCISES.map(ex => {
+            const isHidden = hidden.has(ex.id);
+            return `
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:0.4rem 0.6rem;border:2px solid #1e1b4b;border-radius:10px;background:${isHidden ? '#f1f5f9' : '#dcfce7'}">
+                <span style="font-size:0.82rem;font-weight:700">${ex.title}</span>
+                <button class="btn btn-sm ${isHidden ? 'btn-success' : 'btn-primary'}" style="padding:0.2rem 0.5rem;font-size:0.75rem" onclick="TypingGym.toggleVisibility(${ex.id})">
+                  ${isHidden ? 'Activar' : 'Ocultar'}
+                </button>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>`;
   },
 
   addUnit(e) {
