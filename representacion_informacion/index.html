@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BitLab 3º ESO | Sistema Binario y Unidades de Información</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#0b0f19',
+                            card: '#131a2a',
+                            cardHover: '#192236',
+                            border: '#24304a',
+                            cyan: '#06b6d4',
+                            emerald: '#10b981',
+                            violet: '#8b5cf6',
+                            amber: '#f59e0b',
+                            rose: '#f43f5e'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0b0f19;
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+        /* Efectos de brillo neón sutiles */
+        .glow-cyan {
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.25);
+        }
+        .glow-emerald {
+            box-shadow: 0 0 22px rgba(16, 185, 129, 0.35);
+        }
+        .glow-violet {
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.25);
+        }
+        .bit-bulb-on {
+            background: radial-gradient(circle at 30% 30%, #6ee7b7, #10b981 60%, #047857);
+            box-shadow: 0 0 24px rgba(16, 185, 129, 0.75), inset 0 0 8px rgba(255,255,255,0.6);
+            transform: translateY(-3px) scale(1.03);
+        }
+        .bit-bulb-off {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.6);
+        }
+        /* Animación de entrada suave para secciones */
+        .tab-panel {
+            animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #24304a;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- Notificación Toast Flotante (Reemplaza alert()) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+        <div id="toast-content" class="flex items-center gap-3 px-4 py-3 rounded-xl border border-cyber-border bg-cyber-card shadow-2xl text-sm font-medium">
+            <span id="toast-icon" class="text-lg">💡</span>
+            <span id="toast-message">Mensaje</span>
+        </div>
+    </div>
+
+    <!-- Cabecera y Navegación Principal -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-[#0b0f19]/90 border-b border-cyber-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <!-- Logo / Título -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-violet-600 flex items-center justify-center font-mono font-extrabold text-white text-lg shadow-lg">
+                            01
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h1 class="font-extrabold text-lg sm:text-xl tracking-tight text-white">BitLab <span class="text-cyan-400">3º ESO</span></h1>
+                                <span class="text-[11px] font-mono uppercase px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 border border-violet-500/30">Tecnología y Digitalización</span>
+                            </div>
+                            <p class="text-xs text-slate-400 hidden sm:block">Software, datos, sistema binario y unidades de información</p>
+                        </div>
+                    </div>
+                    <!-- Marcador XP rápido en móvil/escritorio -->
+                    <div class="flex items-center gap-2 bg-cyber-card border border-cyber-border px-3 py-1.5 rounded-xl">
+                        <span class="text-amber-400 text-sm">⚡</span>
+                        <span class="text-xs text-slate-400">Puntos:</span>
+                        <span id="global-score" class="font-mono font-bold text-amber-400 text-sm">0</span>
+                    </div>
+                </div>
+
+                <!-- Navegación por Pestañas (SPA) -->
+                <nav class="flex overflow-x-auto pb-1 md:pb-0 gap-1.5 sm:gap-2 no-scrollbar" aria-label="Secciones del curso">
+                    <button onclick="switchTab('sec1')" id="btn-sec1" class="nav-btn active-nav flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+                        <span>💡</span> 1. Bit y Binario
+                    </button>
+                    <button onclick="switchTab('sec2')" id="btn-sec2" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-cyber-card text-slate-300 border border-cyber-border hover:border-slate-600">
+                        <span>📊</span> 2. Unidades de Medida
+                    </button>
+                    <button onclick="switchTab('sec3')" id="btn-sec3" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-cyber-card text-slate-300 border border-cyber-border hover:border-slate-600">
+                        <span>🔄</span> 3. Laboratorio Decimal ↔ Binario
+                    </button>
+                    <button onclick="switchTab('sec4')" id="btn-sec4" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-cyber-card text-slate-300 border border-cyber-border hover:border-slate-600">
+                        <span>🎮</span> 4. Zona de Retos
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- =================================================================== -->
+        <!-- SECCIÓN 1: ¿CÓMO ENTIENDEN LOS DATOS LOS ORDENADORES?               -->
+        <!-- =================================================================== -->
+        <section id="sec1" class="tab-panel space-y-8">
+            <!-- Hero Introductorio -->
+            <div class="rounded-2xl bg-gradient-to-br from-cyber-card via-[#151e33] to-[#1a1635] border border-cyber-border p-6 sm:p-8 shadow-xl">
+                <div class="max-w-3xl space-y-3">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-cyan-400 bg-cyan-950/60 border border-cyan-500/30 px-3 py-1 rounded-full">
+                        TEMA: SOFTWARE Y REPRESENTACIÓN DE DATOS
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                        ¿Cómo entiende un ordenador tus fotos, mensajes y videojuegos?
+                    </h2>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        El <strong class="text-cyan-300">software</strong> (tus apps, juegos, sistema operativo) está formado por millones de instrucciones y datos. Pero por dentro, el procesador de tu móvil o PC funciona con <strong>electricidad</strong>: solo entiende si pasa corriente o no pasa corriente. Por eso todo se traduce a <strong class="text-emerald-400 font-mono">0</strong> y <strong class="text-emerald-400 font-mono">1</strong>.
+                    </p>
+                </div>
+
+                <!-- Concepto de BIT visual -->
+                <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-cyber-bg/80 border border-cyber-border rounded-xl p-4 flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center font-mono text-2xl font-extrabold text-slate-400 shrink-0">
+                            0
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-white text-sm">Estado Apagado (OFF)</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">No pasa corriente eléctrica / interruptor abierto. Representa el valor <strong class="text-slate-200 font-mono">0</strong>.</p>
+                        </div>
+                    </div>
+                    <div class="bg-cyber-bg/80 border border-emerald-500/30 rounded-xl p-4 flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-500/50 flex items-center justify-center font-mono text-2xl font-extrabold text-emerald-400 shrink-0 shadow-[0_0_15px_rgba(16,185,129,0.3)]">
+                            1
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-white text-sm">Estado Encendido (ON)</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Sí pasa corriente eléctrica / interruptor cerrado. Representa el valor <strong class="text-emerald-300 font-mono">1</strong>.</p>
+                        </div>
+                    </div>
+                    <div class="bg-cyber-bg/80 border border-cyan-500/30 rounded-xl p-4 flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-2xl shrink-0">
+                            ⚛️
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-cyan-300 text-sm">¿Qué es un BIT?</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Viene de <em><strong>Bi</strong>nary Digi<strong>t</strong></em> (dígito binario). Es la unidad mínima de información: solo puede valer <strong>0</strong> o <strong>1</strong>.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comparación Decimal vs Binario -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Sistema Decimal -->
+                <div class="rounded-2xl bg-cyber-card border border-cyber-border p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">🖐️🖐️</span>
+                            <div>
+                                <h3 class="font-bold text-lg text-white">Sistema Decimal (Base 10)</h3>
+                                <p class="text-xs text-amber-400 font-medium">El lenguaje de los humanos</p>
+                            </div>
+                        </div>
+                        <span class="font-mono text-xs bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2.5 py-1 rounded-lg">10 símbolos</span>
+                    </div>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Los humanos usamos 10 dígitos distintos (<span class="font-mono text-amber-300 bg-slate-900 px-1.5 py-0.5 rounded">0, 1, 2, 3, 4, 5, 6, 7, 8, 9</span>) seguramente porque tenemos <strong>10 dedos en las manos</strong>.
+                    </p>
+                    <div class="bg-cyber-bg rounded-xl p-4 border border-cyber-border space-y-2">
+                        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Ejemplo: El número 345 en Base 10</p>
+                        <div class="grid grid-cols-3 gap-2 text-center font-mono">
+                            <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800">
+                                <div class="text-[11px] text-slate-400">Centenas (10²)</div>
+                                <div class="text-amber-400 font-bold text-lg">3 × 100</div>
+                            </div>
+                            <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800">
+                                <div class="text-[11px] text-slate-400">Decenas (10¹)</div>
+                                <div class="text-amber-400 font-bold text-lg">4 × 10</div>
+                            </div>
+                            <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800">
+                                <div class="text-[11px] text-slate-400">Unidades (10⁰)</div>
+                                <div class="text-amber-400 font-bold text-lg">5 × 1</div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-400 text-center pt-1">Cada posición vale <strong>10 veces más</strong> que la de su derecha.</p>
+                    </div>
+                </div>
+
+                <!-- Sistema Binario -->
+                <div class="rounded-2xl bg-cyber-card border border-cyber-border p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">💻⚡</span>
+                            <div>
+                                <h3 class="font-bold text-lg text-white">Sistema Binario (Base 2)</h3>
+                                <p class="text-xs text-cyan-400 font-medium">El lenguaje de los ordenadores</p>
+                            </div>
+                        </div>
+                        <span class="font-mono text-xs bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 px-2.5 py-1 rounded-lg">2 símbolos</span>
+                    </div>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Los circuitos electrónicos solo tienen 2 estados (apagado/encendido), así que usan <strong>Base 2</strong> con solo dos dígitos: <span class="font-mono text-cyan-300 bg-slate-900 px-1.5 py-0.5 rounded">0</span> y <span class="font-mono text-emerald-300 bg-slate-900 px-1.5 py-0.5 rounded">1</span>.
+                    </p>
+                    <div class="bg-cyber-bg rounded-xl p-4 border border-cyber-border space-y-2">
+                        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Ejemplo: El número 101 en Base 2 (= 5 decimal)</p>
+                        <div class="grid grid-cols-3 gap-2 text-center font-mono">
+                            <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800">
+                                <div class="text-[11px] text-slate-400">Peso 4 (2²)</div>
+                                <div class="text-cyan-400 font-bold text-lg">1 × 4</div>
+                            </div>
+                            <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800">
+                                <div class="text-[11px] text-slate-400">Peso 2 (2¹)</div>
+                                <div class="text-slate-500 font-bold text-lg">0 × 2</div>
+                            </div>
+                            <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800">
+                                <div class="text-[11px] text-slate-400">Peso 1 (2⁰)</div>
+                                <div class="text-cyan-400 font-bold text-lg">1 × 1</div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-400 text-center pt-1">Cada posición vale el <strong>doble (×2)</strong> que la de su derecha.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SIMULADOR INTERACTIVO DE 8 BITS (1 OCTETO / BYTE) -->
+            <div class="rounded-2xl bg-cyber-card border border-cyan-500/40 p-6 sm:p-8 glow-cyan space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-cyber-border pb-4">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl">🎛️</span>
+                            <h3 class="text-xl font-extrabold text-white">Simulador Interactivo de 8 Bits (1 Byte / Octeto)</h3>
+                        </div>
+                        <p class="text-sm text-slate-300 mt-1">Haz clic sobre cada bombilla/interruptor para encenderlo (<span class="font-mono text-emerald-400 font-bold">1</span>) o apagarlo (<span class="font-mono text-slate-400 font-bold">0</span>) y observa cómo se calcula el número y su letra ASCII.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="setRandomByte()" class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold transition cursor-pointer shadow">
+                            🎲 Aleatorio
+                        </button>
+                        <button onclick="setAllBits(1)" class="px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 text-xs font-semibold transition cursor-pointer">
+                            Encender todos (255)
+                        </button>
+                        <button onclick="setAllBits(0)" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 text-xs font-semibold transition cursor-pointer">
+                            Apagar todos (0)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Agrupación visual de Cuartetos (Nibbles) -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <!-- Cuarteto Alto (Bits 7 a 4) -->
+                    <div class="bg-cyber-bg/90 border border-violet-500/30 rounded-2xl p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-mono uppercase tracking-wider text-violet-300 font-bold">Cuarteto Izquierdo (4 bits altos)</span>
+                            <span id="nibble-high-val" class="text-xs font-mono text-slate-400">0000</span>
+                        </div>
+                        <div id="bits-container-high" class="grid grid-cols-4 gap-2 sm:gap-3">
+                            <!-- Generado por JS -->
+                        </div>
+                    </div>
+
+                    <!-- Cuarteto Bajo (Bits 3 a 0) -->
+                    <div class="bg-cyber-bg/90 border border-cyan-500/30 rounded-2xl p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-mono uppercase tracking-wider text-cyan-300 font-bold">Cuarteto Derecho (4 bits bajos)</span>
+                            <span id="nibble-low-val" class="text-xs font-mono text-slate-400">0000</span>
+                        </div>
+                        <div id="bits-container-low" class="grid grid-cols-4 gap-2 sm:gap-3">
+                            <!-- Generado por JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel de Resultados en Tiempo Real -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                    <div class="bg-cyber-bg border border-cyber-border rounded-xl p-4 flex flex-col justify-between">
+                        <span class="text-xs text-slate-400 font-medium">Número Binario (8 bits / 1 Octeto)</span>
+                        <div id="sim-binary-str" class="font-mono text-2xl sm:text-3xl font-extrabold text-cyan-400 tracking-widest mt-1">
+                            0100 0001
+                        </div>
+                        <span class="text-[11px] text-slate-500 mt-1">Separado en 2 cuartetos para leerlo mejor</span>
+                    </div>
+
+                    <div class="bg-cyber-bg border border-emerald-500/40 rounded-xl p-4 flex flex-col justify-between">
+                        <span class="text-xs text-slate-400 font-medium">Valor en Decimal (Base 10)</span>
+                        <div id="sim-decimal-val" class="font-mono text-3xl sm:text-4xl font-extrabold text-emerald-400 mt-1">
+                            65
+                        </div>
+                        <div id="sim-sum-breakdown" class="text-xs font-mono text-slate-300 mt-1 truncate">
+                            64 + 1 = 65
+                        </div>
+                    </div>
+
+                    <div class="bg-cyber-bg border border-violet-500/40 rounded-xl p-4 flex flex-col justify-between">
+                        <span class="text-xs text-slate-400 font-medium">Carácter ASCII / Significado</span>
+                        <div class="flex items-center gap-3 mt-1">
+                            <span id="sim-ascii-char" class="font-mono text-3xl sm:text-4xl font-extrabold text-violet-300 bg-violet-950/60 border border-violet-500/30 px-3 py-0.5 rounded-lg">
+                                A
+                            </span>
+                            <span id="sim-ascii-desc" class="text-xs text-slate-300 leading-snug">
+                                Letra mayúscula 'A' en el teclado estándar.
+                            </span>
+                        </div>
+                        <span class="text-[11px] text-slate-500 mt-1">Prueba a formar el 64+1=65 ('A') o el 64+2=66 ('B')</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- SECCIÓN 2: ESCALERA DE UNIDADES DE MEDIDA DE LA INFORMACIÓN         -->
+        <!-- =================================================================== -->
+        <section id="sec2" class="tab-panel hidden space-y-8">
+            <div class="rounded-2xl bg-cyber-card border border-cyber-border p-6 sm:p-8">
+                <div class="max-w-3xl space-y-2">
+                    <span class="text-xs font-mono font-semibold text-violet-400 uppercase tracking-wider">¿CUÁNTO OCUPAN LOS DATOS?</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Escalera de Unidades de Medida de la Información</h2>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Igual que medimos distancias en milímetros, metros y kilómetros, en informática agrupamos los <strong>bits</strong> en paquetes cada vez más grandes para medir cuánto ocupa una foto, una canción o un videojuego.
+                    </p>
+                </div>
+
+                <!-- Destacado especial: Bit -> Cuarteto -> Octeto (Byte) -->
+                <div class="mt-6 bg-cyber-bg border border-cyan-500/30 rounded-2xl p-5 sm:p-6">
+                    <h3 class="text-base sm:text-lg font-bold text-cyan-300 mb-4 flex items-center gap-2">
+                        <span>🧩</span> Los primeros escalones: Del Bit al Octeto (Byte) pasando por el Cuarteto
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <!-- Bit -->
+                        <div class="bg-cyber-card border border-cyber-border rounded-xl p-4 space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-white">1. Bit (b)</span>
+                                <span class="text-xs font-mono bg-slate-800 text-slate-300 px-2 py-0.5 rounded">1 dígito</span>
+                            </div>
+                            <div class="flex justify-center py-2">
+                                <div class="w-10 h-10 rounded-lg bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center font-mono font-bold text-emerald-300">1</div>
+                            </div>
+                            <p class="text-xs text-slate-300">Es la pieza más pequeña. Solo guarda un <strong>0</strong> o un <strong>1</strong>. Se representa con una <strong>"b" minúscula</strong>.</p>
+                        </div>
+
+                        <!-- Cuarteto (Nibble) -->
+                        <div class="bg-cyber-card border border-violet-500/40 rounded-xl p-4 space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-violet-300">2. Cuarteto (Nibble)</span>
+                                <span class="text-xs font-mono bg-violet-500/20 text-violet-300 px-2 py-0.5 rounded">4 bits</span>
+                            </div>
+                            <div class="flex justify-center gap-1.5 py-2">
+                                <div class="w-8 h-10 rounded-lg bg-violet-500/20 border border-violet-400 flex items-center justify-center font-mono font-bold text-violet-200 text-sm">1</div>
+                                <div class="w-8 h-10 rounded-lg bg-violet-500/20 border border-violet-400 flex items-center justify-center font-mono font-bold text-violet-200 text-sm">0</div>
+                                <div class="w-8 h-10 rounded-lg bg-violet-500/20 border border-violet-400 flex items-center justify-center font-mono font-bold text-violet-200 text-sm">1</div>
+                                <div class="w-8 h-10 rounded-lg bg-violet-500/20 border border-violet-400 flex items-center justify-center font-mono font-bold text-violet-200 text-sm">1</div>
+                            </div>
+                            <p class="text-xs text-slate-300">Agrupación de <strong>4 bits</strong>. Permite representar números del 0 al 15 (16 combinaciones). Es <strong>medio Byte</strong>.</p>
+                        </div>
+
+                        <!-- Octeto / Byte -->
+                        <div class="bg-cyber-card border border-cyan-500/40 rounded-xl p-4 space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-cyan-300">3. Byte / Octeto (B)</span>
+                                <span class="text-xs font-mono bg-cyan-500/20 text-cyan-300 px-2 py-0.5 rounded">8 bits = 2 cuartetos</span>
+                            </div>
+                            <div class="flex justify-center items-center gap-1 py-2">
+                                <div class="flex gap-1 p-1 rounded border border-violet-500/40 bg-violet-950/30">
+                                    <span class="w-5 h-7 rounded bg-cyan-500/20 flex items-center justify-center font-mono text-xs text-cyan-200">0</span>
+                                    <span class="w-5 h-7 rounded bg-cyan-500/20 flex items-center justify-center font-mono text-xs text-cyan-200">1</span>
+                                    <span class="w-5 h-7 rounded bg-cyan-500/20 flex items-center justify-center font-mono text-xs text-cyan-200">0</span>
+                                    <span class="w-5 h-7 rounded bg-cyan-500/20 flex items-center justify-center font-mono text-xs text-cyan-200">0</span>
+                                </div>
+                                <span class="text-slate-500 font-bold">+</span>
+                                <div class="flex gap-1 p-1 rounded border border-violet-500/40 bg-violet-950/30">
+                                    <span class="w-5 h-7 rounded bg-cyan-500/20 flex items-center justify-center font-mono text-xs text-cyan-200">0</span>
+                                    <span class="w-5 h-7 rounded bg-cyan-500/20 flex items-center justify-center font-mono text-xs text-cyan-200">0</span>
+                                    <span class="w-5 h-7 rounded bg-cyan-500/20 flex items-center justify-center font-mono text-xs text-cyan-200">0</span>
+                                    <span class="w-5 h-7 rounded bg-cyan-500/20 flex items-center justify-center font-mono text-xs text-cyan-200">1</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-300">Formado por <strong>8 bits</strong> (es decir, <strong>2 cuartetos</strong>). Se representa con <strong>"B" mayúscula</strong>. Guarda 1 letra o símbolo (256 combinaciones).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nota aclaratoria 1024 vs 1000 para 3º ESO -->
+                <div class="mt-6 bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 flex items-start gap-3">
+                    <span class="text-xl mt-0.5">💡</span>
+                    <div class="text-xs sm:text-sm text-slate-300">
+                        <strong class="text-amber-300">¿Por qué multiplicamos por 1024 y no por 1000?</strong>
+                        Como los ordenadores trabajan en <strong>potencias de 2</strong>, el número más cercano a 1000 es <span class="font-mono text-amber-200 bg-slate-900 px-1.5 py-0.5 rounded">2¹⁰ = 1024</span>. Por eso, en informática tradicional cada escalón superior (KB, MB, GB, TB) equivale a <strong>1024</strong> unidades del escalón anterior (aunque los fabricantes de discos duros a veces redondean a 1000).
+                    </div>
+                </div>
+
+                <!-- Tabla Visual de Múltiplos del Byte -->
+                <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="units-cards-grid">
+                    <!-- Generado dinámicamente por JS para claridad y limpieza -->
+                </div>
+            </div>
+
+            <!-- CONVERSOR INTERACTIVO DE UNIDADES -->
+            <div class="rounded-2xl bg-cyber-card border border-emerald-500/40 p-6 sm:p-8 glow-emerald space-y-6">
+                <div>
+                    <h3 class="text-xl font-extrabold text-white flex items-center gap-2">
+                        <span>⚖️</span> Conversor Interactivo de Almacenamiento
+                    </h3>
+                    <p class="text-sm text-slate-300 mt-1">Escribe una cantidad y elige su unidad para ver al instante cuánto ocupa en todas las demás unidades y a qué equivale en la vida real.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-cyber-bg p-4 rounded-xl border border-cyber-border">
+                    <div>
+                        <label for="conv-unit-input" class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Cantidad</label>
+                        <input type="number" id="conv-unit-input" value="4" min="0" step="any" oninput="updateUnitConverter()" class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-xl px-4 py-2.5 font-mono text-lg font-bold text-white">
+                    </div>
+                    <div>
+                        <label for="conv-unit-select" class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Unidad de origen</label>
+                        <select id="conv-unit-select" onchange="updateUnitConverter()" class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-xl px-4 py-2.5 font-semibold text-white">
+                            <option value="bit">Bits (b)</option>
+                            <option value="nibble">Cuartetos / Nibbles (4 bits)</option>
+                            <option value="byte">Bytes / Octetos (B)</option>
+                            <option value="kb">Kilobytes (KB)</option>
+                            <option value="mb" selected>Megabytes (MB)</option>
+                            <option value="gb">Gigabytes (GB)</option>
+                            <option value="tb">Terabytes (TB)</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-col justify-center bg-emerald-950/30 border border-emerald-500/30 rounded-xl px-4 py-2.5">
+                        <span class="text-[11px] font-mono uppercase text-emerald-400 font-bold">Equivalencia real aproximada</span>
+                        <p id="real-world-comparison" class="text-sm font-medium text-white mt-0.5">🎵 Equivale a 1 canción en MP3 de alta calidad.</p>
+                    </div>
+                </div>
+
+                <!-- Resultados en todas las unidades -->
+                <div id="unit-results-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+                    <!-- Rellenado por JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- SECCIÓN 3: LABORATORIO DE CONVERSIONES (DECIMAL <-> BINARIO)        -->
+        <!-- =================================================================== -->
+        <section id="sec3" class="tab-panel hidden space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- COLUMNA IZQUIERDA: BINARIO -> DECIMAL -->
+                <div class="rounded-2xl bg-cyber-card border border-cyan-500/40 p-6 space-y-5 flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-mono bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 px-2.5 py-1 rounded-full font-bold">MÉTODO 1: PESOS POSICIONALES</span>
+                            <span class="text-xl">➡️🔢</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white">De Binario a Decimal</h2>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            Para pasar de binario a decimal, colocamos cada bit debajo de su <strong>peso</strong> (potencias de 2: <span class="font-mono text-cyan-300">128, 64, 32, 16, 8, 4, 2, 1</span>) y <strong>sumamos solo los pesos donde haya un 1</strong>.
+                        </p>
+
+                        <!-- Pasos explicados -->
+                        <ol class="text-xs text-slate-300 space-y-1.5 bg-cyber-bg p-3.5 rounded-xl border border-cyber-border list-decimal list-inside">
+                            <li>Escribe los pesos de derecha a izquierda empezando por <strong>1</strong> y multiplicando ×2.</li>
+                            <li>Coloca cada dígito binario debajo de su peso correspondiente.</li>
+                            <li>Multiplica cada bit por su peso (los que tienen <strong>0</strong> se anulan).</li>
+                            <li><strong>Suma</strong> todos los resultados obtenidos.</li>
+                        </ol>
+
+                        <!-- Herramienta interactiva Binario -> Decimal -->
+                        <div class="bg-cyber-bg border border-cyber-border rounded-xl p-4 space-y-4">
+                            <div>
+                                <label for="bin-to-dec-input" class="block text-xs font-semibold text-cyan-300 uppercase mb-1.5">
+                                    Escribe un número binario (máx. 8 bits, solo 0 y 1):
+                                </label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="bin-to-dec-input" maxlength="8" value="101101" oninput="updateBinToDecLab()" placeholder="Ej: 101101" class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none rounded-xl px-4 py-2 font-mono text-xl font-bold text-cyan-300 tracking-widest">
+                                    <button onclick="document.getElementById('bin-to-dec-input').value='11001010'; updateBinToDecLab();" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 font-medium whitespace-nowrap cursor-pointer">
+                                        Ej: 11001010
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Tabla visual de pesos -->
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-center font-mono text-xs border-collapse">
+                                    <thead>
+                                        <tr class="text-slate-400 border-b border-slate-800">
+                                            <th class="py-1.5">2⁷<br><span class="text-cyan-400">128</span></th>
+                                            <th class="py-1.5">2⁶<br><span class="text-cyan-400">64</span></th>
+                                            <th class="py-1.5">2⁵<br><span class="text-cyan-400">32</span></th>
+                                            <th class="py-1.5">2⁴<br><span class="text-cyan-400">16</span></th>
+                                            <th class="py-1.5">2³<br><span class="text-cyan-400">8</span></th>
+                                            <th class="py-1.5">2²<br><span class="text-cyan-400">4</span></th>
+                                            <th class="py-1.5">2¹<br><span class="text-cyan-400">2</span></th>
+                                            <th class="py-1.5">2⁰<br><span class="text-cyan-400">1</span></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="bin-table-body">
+                                        <!-- Rellenado por JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Desglose paso a paso -->
+                            <div class="bg-slate-900/90 border border-cyan-500/30 rounded-xl p-3.5 space-y-1">
+                                <div class="text-[11px] text-slate-400 uppercase font-semibold">Operación paso a paso:</div>
+                                <div id="bin-lab-steps" class="font-mono text-xs sm:text-sm text-slate-200 break-words">
+                                    1×32 + 0×16 + 1×8 + 1×4 + 0×2 + 1×1
+                                </div>
+                                <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
+                                    <span class="text-xs text-slate-400">Resultado Decimal:</span>
+                                    <span id="bin-lab-result" class="font-mono text-2xl font-extrabold text-emerald-400">45</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COLUMNA DERECHA: DECIMAL -> BINARIO -->
+                <div class="rounded-2xl bg-cyber-card border border-violet-500/40 p-6 space-y-5 flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-mono bg-violet-500/20 text-violet-300 border border-violet-500/30 px-2.5 py-1 rounded-full font-bold">MÉTODO 2: DIVISIONES SUCESIVAS</span>
+                            <span class="text-xl">➡️💻</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white">De Decimal a Binario</h2>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            Para traducir un número decimal a binario, lo <strong>dividimos repetidamente entre 2</strong> (división entera, sin decimales) anotando siempre el <strong>resto</strong> (que solo puede ser <strong>0</strong> o <strong>1</strong>) hasta que el cociente sea 0.
+                        </p>
+
+                        <!-- Pasos explicados -->
+                        <ol class="text-xs text-slate-300 space-y-1.5 bg-cyber-bg p-3.5 rounded-xl border border-cyber-border list-decimal list-inside">
+                            <li>Divide el número entre <strong>2</strong>.</li>
+                            <li>Anota el <strong>resto</strong> (0 si es par, 1 si es impar) y quédate con el cociente.</li>
+                            <li>Repite la división entre 2 con el nuevo cociente hasta llegar a <strong>cociente 0</strong>.</li>
+                            <li>Lee los restos <strong>de abajo hacia arriba ⬆️</strong> (¡muy importante!).</li>
+                        </ol>
+
+                        <!-- Herramienta interactiva Decimal -> Binario -->
+                        <div class="bg-cyber-bg border border-cyber-border rounded-xl p-4 space-y-4">
+                            <div>
+                                <label for="dec-to-bin-input" class="block text-xs font-semibold text-violet-300 uppercase mb-1.5">
+                                    Introduce un número decimal (0 a 255):
+                                </label>
+                                <div class="flex gap-2">
+                                    <input type="number" id="dec-to-bin-input" min="0" max="255" value="45" oninput="updateDecToBinLab()" class="w-full bg-slate-900 border border-slate-700 focus:border-violet-400 focus:outline-none rounded-xl px-4 py-2 font-mono text-xl font-bold text-violet-300">
+                                    <button onclick="document.getElementById('dec-to-bin-input').value='156'; updateDecToBinLab();" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 font-medium whitespace-nowrap cursor-pointer">
+                                        Ej: 156
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Visualizador gráfico de divisiones -->
+                            <div class="bg-slate-900/90 border border-violet-500/30 rounded-xl p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-[11px] text-slate-400 uppercase font-semibold">Escalera de divisiones entre 2:</span>
+                                    <span class="text-[11px] font-mono text-amber-400">⬆️ Leer restos de abajo a arriba</span>
+                                </div>
+                                <div id="dec-lab-steps" class="space-y-1.5 max-h-64 overflow-y-auto pr-1 font-mono text-xs sm:text-sm">
+                                    <!-- Pasos generados por JS -->
+                                </div>
+                                <div class="mt-3 pt-3 border-t border-slate-800 flex items-center justify-between">
+                                    <span class="text-xs text-slate-400">Resultado Binario:</span>
+                                    <span id="dec-lab-result" class="font-mono text-2xl font-extrabold text-cyan-400 tracking-wider">101101</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- SECCIÓN 4: ZONA DE PRÁCTICA / MINI-RETOS INTERACTIVOS               -->
+        <!-- =================================================================== -->
+        <section id="sec4" class="tab-panel hidden space-y-6">
+            <!-- Cabecera del Juego -->
+            <div class="rounded-2xl bg-gradient-to-r from-cyber-card via-[#191b33] to-cyber-card border border-cyber-border p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl">🎮</span>
+                        <h2 class="text-2xl font-extrabold text-white">Entrena tu Mente Binaria</h2>
+                    </div>
+                    <p class="text-sm text-slate-300 mt-1">Supera los 3 modos de entrenamiento, acumula racha de aciertos y demuestra que dominas el lenguaje de los ordenadores.</p>
+                </div>
+                <div class="flex items-center gap-4 bg-cyber-bg px-4 py-3 rounded-xl border border-cyber-border">
+                    <div class="text-center">
+                        <div class="text-[11px] text-slate-400 uppercase">Racha</div>
+                        <div id="game-streak" class="font-mono text-xl font-extrabold text-orange-400">0 🔥</div>
+                    </div>
+                    <div class="h-8 w-px bg-cyber-border"></div>
+                    <div class="text-center">
+                        <div class="text-[11px] text-slate-400 uppercase">Aciertos</div>
+                        <div id="game-correct-count" class="font-mono text-xl font-extrabold text-emerald-400">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Selector de Modo de Reto -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <button onclick="selectChallengeMode(1)" id="mode-btn-1" class="mode-card text-left p-4 rounded-2xl border-2 border-cyan-500 bg-cyan-950/20 transition cursor-pointer">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-bold text-white text-base">💡 Reto 1: Enciende los Bits</span>
+                        <span class="text-xs font-mono bg-cyan-500/20 text-cyan-300 px-2 py-0.5 rounded">+10 pts</span>
+                    </div>
+                    <p class="text-xs text-slate-300">Activa los interruptores necesarios para formar el número decimal objetivo.</p>
+                </button>
+
+                <button onclick="selectChallengeMode(2)" id="mode-btn-2" class="mode-card text-left p-4 rounded-2xl border border-cyber-border bg-cyber-card hover:border-slate-600 transition cursor-pointer">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-bold text-white text-base">🧠 Reto 2: Traductor Exprés</span>
+                        <span class="text-xs font-mono bg-violet-500/20 text-violet-300 px-2 py-0.5 rounded">+15 pts</span>
+                    </div>
+                    <p class="text-xs text-slate-300">Convierte números de Binario a Decimal y de Decimal a Binario con pistas.</p>
+                </button>
+
+                <button onclick="selectChallengeMode(3)" id="mode-btn-3" class="mode-card text-left p-4 rounded-2xl border border-cyber-border bg-cyber-card hover:border-slate-600 transition cursor-pointer">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-bold text-white text-base">📦 Reto 3: Quiz de Unidades</span>
+                        <span class="text-xs font-mono bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded">+10 pts</span>
+                    </div>
+                    <p class="text-xs text-slate-300">Preguntas rápidas sobre bits, cuartetos, octetos, KB, MB, GB y TB.</p>
+                </button>
+            </div>
+
+            <!-- Contenedor Activo del Reto -->
+            <div class="rounded-2xl bg-cyber-card border border-cyber-border p-6 sm:p-8 min-h-[320px] flex flex-col justify-between">
+                
+                <!-- MODO 1: ENCIENDE LOS BITS -->
+                <div id="challenge-panel-1" class="space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-cyber-bg p-4 rounded-xl border border-cyan-500/30">
+                        <div>
+                            <span class="text-xs font-mono text-cyan-400 uppercase font-bold">Misión Actual</span>
+                            <h3 class="text-lg sm:text-xl font-bold text-white mt-0.5">
+                                Forma el número decimal: <span id="ch1-target" class="font-mono text-3xl text-amber-400 ml-2 px-3 py-0.5 bg-amber-500/10 border border-amber-500/30 rounded-lg">42</span>
+                            </h3>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+                                <input type="checkbox" id="ch1-show-weights" checked onchange="renderChallenge1Bits()" class="rounded text-cyan-500 focus:ring-0">
+                                Mostrar pesos (128..1)
+                            </label>
+                            <button onclick="newChallenge1()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 cursor-pointer">
+                                Saltar ⏭️
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 8 Interruptores del Reto 1 -->
+                    <div id="ch1-bits-grid" class="grid grid-cols-4 sm:grid-cols-8 gap-2.5 sm:gap-3">
+                        <!-- Generado por JS -->
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 border-t border-cyber-border">
+                        <div class="text-sm text-slate-300">
+                            Tu suma actual: <span id="ch1-current-sum" class="font-mono font-bold text-xl text-cyan-400">0</span>
+                        </div>
+                        <button onclick="checkChallenge1()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg transition cursor-pointer">
+                            Comprobar Resultado ✓
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MODO 2: TRADUCTOR EXPRÉS -->
+                <div id="challenge-panel-2" class="hidden space-y-6">
+                    <div class="bg-cyber-bg p-5 rounded-xl border border-violet-500/30 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span id="ch2-type-badge" class="text-xs font-mono bg-violet-500/20 text-violet-300 px-2.5 py-0.5 rounded-full font-bold">BINARIO ➡️ DECIMAL</span>
+                            <button onclick="newChallenge2()" class="text-xs text-slate-400 hover:text-white cursor-pointer">Cambiar pregunta ⏭️</button>
+                        </div>
+                        <h3 id="ch2-question" class="text-xl sm:text-2xl font-bold text-white pt-1">
+                            ¿Qué número decimal es el binario <span class="font-mono text-cyan-400">00101101</span>?
+                        </h3>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input type="text" id="ch2-answer-input" placeholder="Escribe tu respuesta aquí..." onkeydown="if(event.key==='Enter') checkChallenge2()" class="flex-grow bg-cyber-bg border border-slate-700 focus:border-violet-400 focus:outline-none rounded-xl px-4 py-3 font-mono text-xl font-bold text-white">
+                        <button onclick="checkChallenge2()" class="px-6 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm transition cursor-pointer">
+                            Comprobar
+                        </button>
+                        <button onclick="showChallenge2Hint()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 text-sm font-semibold transition cursor-pointer">
+                            💡 Pista
+                        </button>
+                    </div>
+
+                    <div id="ch2-hint-box" class="hidden bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 text-xs sm:text-sm text-amber-200 font-mono">
+                        <!-- Pista generada por JS -->
+                    </div>
+                </div>
+
+                <!-- MODO 3: QUIZ DE UNIDADES -->
+                <div id="challenge-panel-3" class="hidden space-y-6">
+                    <div class="bg-cyber-bg p-5 rounded-xl border border-emerald-500/30 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-mono bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full font-bold">PREGUNTA DE UNIDADES</span>
+                            <span id="ch3-counter" class="text-xs font-mono text-slate-400">Pregunta 1</span>
+                        </div>
+                        <h3 id="ch3-question" class="text-lg sm:text-xl font-bold text-white pt-1">
+                            Cargando pregunta...
+                        </h3>
+                    </div>
+
+                    <div id="ch3-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Opciones generadas por JS -->
+                    </div>
+                </div>
+
+                <!-- Caja de Feedback del Reto -->
+                <div id="challenge-feedback" class="hidden mt-6 p-4 rounded-xl border text-sm font-medium flex items-center justify-between gap-4">
+                    <span id="challenge-feedback-text"></span>
+                    <button id="challenge-next-btn" onclick="nextCurrentChallenge()" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold whitespace-nowrap cursor-pointer">
+                        Siguiente Reto ➡️
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="border-t border-cyber-border bg-[#080b12] py-5 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+            <p><strong>BitLab 3º ESO</strong> — Recurso interactivo para Tecnología y Digitalización.</p>
+            <p class="font-mono text-slate-500">01001000 01101111 01101100 01100001 (¡Hola!)</p>
+        </div>
+    </footer>
+
+    <!-- =================================================================== -->
+    <!-- LÓGICA JAVASCRIPT DE TODA LA APLICACIÓN                             -->
+    <!-- =================================================================== -->
+    <script>
+        // --- ESTADO GLOBAL ---
+        let globalScore = 0;
+        let streak = 0;
+        let correctCount = 0;
+
+        // Estado del simulador de 8 bits (Sección 1) - Inicializado con 65 ('A' = 01000001)
+        const bitWeights = [128, 64, 32, 16, 8, 4, 2, 1];
+        let simBits = [0, 1, 0, 0, 0, 0, 0, 1];
+
+        // --- SISTEMA DE NOTIFICACIONES (TOAST) ---
+        let toastTimeout;
+        function showToast(message, icon = '💡') {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-message').textContent = message;
+            document.getElementById('toast-icon').textContent = icon;
+            box.classList.remove('hidden');
+            setTimeout(() => {
+                box.classList.remove('translate-y-4', 'opacity-0');
+            }, 10);
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => box.classList.add('hidden'), 300);
+            }, 3000);
+        }
+
+        function addScore(points) {
+            globalScore += points;
+            streak += 1;
+            correctCount += 1;
+            document.getElementById('global-score').textContent = globalScore;
+            document.getElementById('game-streak').textContent = `${streak} 🔥`;
+            document.getElementById('game-correct-count').textContent = correctCount;
+        }
+
+        function resetStreak() {
+            streak = 0;
+            document.getElementById('game-streak').textContent = `0 🔥`;
+        }
+
+        // --- NAVEGACIÓN ENTRE PESTAÑAS (SPA) ---
+        function switchTab(tabId) {
+            // Ocultar todas las secciones
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+            // Mostrar la seleccionada
+            document.getElementById(tabId).classList.remove('hidden');
+
+            // Actualizar estilos de botones
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = 'nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-cyber-card text-slate-300 border border-cyber-border hover:border-slate-600 cursor-pointer';
+            });
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.className = 'nav-btn active-nav flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 cursor-pointer';
+        }
+
+        // =====================================================================
+        // SECCIÓN 1: SIMULADOR DE 8 BITS (OCTETO / BYTE)
+        // =====================================================================
+        function renderSimulator() {
+            const highContainer = document.getElementById('bits-container-high');
+            const lowContainer = document.getElementById('bits-container-low');
+            highContainer.innerHTML = '';
+            lowContainer.innerHTML = '';
+
+            simBits.forEach((bit, index) => {
+                const weight = bitWeights[index];
+                const isOn = bit === 1;
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.onclick = () => toggleSimBit(index);
+                card.className = `flex flex-col items-center p-2.5 rounded-xl border transition-all duration-200 cursor-pointer select-none ${
+                    isOn 
+                    ? 'bg-emerald-950/40 border-emerald-400/70' 
+                    : 'bg-slate-900/70 border-slate-800 hover:border-slate-600'
+                }`;
+
+                card.innerHTML = `
+                    <span class="text-[11px] font-mono font-bold ${isOn ? 'text-emerald-300' : 'text-slate-400'}">${weight}</span>
+                    <div class="my-2 w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center font-mono text-lg font-extrabold transition-all duration-200 ${
+                        isOn ? 'bit-bulb-on text-slate-950' : 'bit-bulb-off text-slate-500'
+                    }">
+                        ${bit}
+                    </div>
+                    <span class="text-[10px] font-mono uppercase ${isOn ? 'text-emerald-400 font-bold' : 'text-slate-500'}">
+                        ${isOn ? 'ON' : 'OFF'}
+                    </span>
+                `;
+
+                if (index < 4) {
+                    highContainer.appendChild(card);
+                } else {
+                    lowContainer.appendChild(card);
+                }
+            });
+
+            // Calcular valores
+            const highNibbleStr = simBits.slice(0, 4).join('');
+            const lowNibbleStr = simBits.slice(4, 8).join('');
+            document.getElementById('nibble-high-val').textContent = `Cuarteto: ${highNibbleStr}`;
+            document.getElementById('nibble-low-val').textContent = `Cuarteto: ${lowNibbleStr}`;
+            document.getElementById('sim-binary-str').textContent = `${highNibbleStr} ${lowNibbleStr}`;
+
+            let totalDecimal = 0;
+            let activeWeights = [];
+            simBits.forEach((bit, i) => {
+                if (bit === 1) {
+                    totalDecimal += bitWeights[i];
+                    activeWeights.push(bitWeights[i]);
+                }
+            });
+
+            document.getElementById('sim-decimal-val').textContent = totalDecimal;
+            document.getElementById('sim-sum-breakdown').textContent = activeWeights.length > 0 
+                ? `${activeWeights.join(' + ')} = ${totalDecimal}`
+                : 'Todos los bits apagados = 0';
+
+            // Interpretación ASCII
+            const asciiCharEl = document.getElementById('sim-ascii-char');
+            const asciiDescEl = document.getElementById('sim-ascii-desc');
+            if (totalDecimal >= 33 && totalDecimal <= 126) {
+                const ch = String.fromCharCode(totalDecimal);
+                asciiCharEl.textContent = ch;
+                asciiDescEl.textContent = `Carácter imprimible estándar ASCII nº ${totalDecimal}.`;
+            } else if (totalDecimal === 32) {
+                asciiCharEl.textContent = '␣';
+                asciiDescEl.textContent = 'Carácter ESPACIO en blanco (código 32).';
+            } else if (totalDecimal < 32) {
+                asciiCharEl.textContent = 'CTRL';
+                asciiDescEl.textContent = `Código de control interno (0-31), como Enter o Borrar.`;
+            } else {
+                asciiCharEl.textContent = String.fromCharCode(totalDecimal);
+                asciiDescEl.textContent = `Carácter ASCII extendido (tildes, ñ, símbolos especiales).`;
+            }
+        }
+
+        function toggleSimBit(index) {
+            simBits[index] = simBits[index] === 1 ? 0 : 1;
+            renderSimulator();
+        }
+
+        function setAllBits(val) {
+            simBits = simBits.map(() => val);
+            renderSimulator();
+        }
+
+        function setRandomByte() {
+            simBits = simBits.map(() => Math.random() > 0.5 ? 1 : 0);
+            renderSimulator();
+        }
+
+        // =====================================================================
+        // SECCIÓN 2: UNIDADES DE MEDIDA Y CONVERSOR
+        // =====================================================================
+        const storageUnitsData = [
+            {
+                symbol: 'B',
+                name: 'Byte (Octeto)',
+                equiv: '8 bits (2 cuartetos)',
+                color: 'cyan',
+                icon: '🔤',
+                example: '1 letra de un mensaje de texto (ej: la letra "A").'
+            },
+            {
+                symbol: 'KB',
+                name: 'Kilobyte',
+                equiv: '1.024 Bytes',
+                color: 'emerald',
+                icon: '📄',
+                example: 'Un mensaje largo de WhatsApp o una página de texto sin fotos.'
+            },
+            {
+                symbol: 'MB',
+                name: 'Megabyte',
+                equiv: '1.024 KB',
+                color: 'violet',
+                icon: '🎵',
+                example: '1 canción en formato MP3 (aprox. 4 MB) o 1 foto de móvil.'
+            },
+            {
+                symbol: 'GB',
+                name: 'Gigabyte',
+                equiv: '1.024 MB',
+                color: 'amber',
+                icon: '🎮',
+                example: 'Una película en HD (3-4 GB) o un videojuego moderno (50-100 GB).'
+            },
+            {
+                symbol: 'TB',
+                name: 'Terabyte',
+                equiv: '1.024 GB',
+                color: 'rose',
+                icon: '💾',
+                example: 'El disco duro completo de un ordenador portátil o unas 250.000 fotos.'
+            },
+            {
+                symbol: 'PB',
+                name: 'Petabyte',
+                equiv: '1.024 TB',
+                color: 'cyan',
+                icon: '☁️',
+                example: 'Los servidores de Netflix, YouTube o centros de datos de Google.'
+            }
+        ];
+
+        function renderUnitsCards() {
+            const grid = document.getElementById('units-cards-grid');
+            grid.innerHTML = storageUnitsData.map(u => `
+                <div class="bg-cyber-bg border border-cyber-border hover:border-slate-600 rounded-xl p-4 flex flex-col justify-between transition">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-2xl">${u.icon}</span>
+                            <span class="font-mono font-extrabold text-sm px-2.5 py-0.5 rounded-lg bg-slate-800 text-cyan-300 border border-slate-700">${u.symbol}</span>
+                        </div>
+                        <h4 class="font-bold text-white text-base">${u.name}</h4>
+                        <p class="font-mono text-xs text-emerald-400 font-semibold mt-0.5">= ${u.equiv}</p>
+                    </div>
+                    <p class="text-xs text-slate-300 mt-3 pt-2.5 border-t border-slate-800/80 leading-relaxed">
+                        <strong class="text-slate-200">Ejemplo:</strong> ${u.example}
+                    </p>
+                </div>
+            `).join('');
+        }
+
+        function formatSmartNumber(num) {
+            if (num === 0) return '0';
+            if (num >= 1e12 || (num < 0.0001 && num > 0)) {
+                return num.toExponential(2);
+            }
+            if (Number.isInteger(num)) {
+                return num.toLocaleString('es-ES');
+            }
+            return num.toLocaleString('es-ES', { maximumFractionDigits: 4 });
+        }
+
+        function updateUnitConverter() {
+            const val = parseFloat(document.getElementById('conv-unit-input').value) || 0;
+            const unit = document.getElementById('conv-unit-select').value;
+
+            // Convertir todo primero a BITS
+            const factorsToBits = {
+                bit: 1,
+                nibble: 4,
+                byte: 8,
+                kb: 8 * 1024,
+                mb: 8 * 1024 * 1024,
+                gb: 8 * 1024 * 1024 * 1024,
+                tb: 8 * 1024 * 1024 * 1024 * 1024
+            };
+
+            const totalBits = val * factorsToBits[unit];
+            const totalBytes = totalBits / 8;
+            const totalMB = totalBytes / (1024 * 1024);
+
+            const results = [
+                { label: 'Bits (b)', value: totalBits },
+                { label: 'Cuartetos', value: totalBits / 4 },
+                { label: 'Bytes (B)', value: totalBytes },
+                { label: 'Kilobytes (KB)', value: totalBytes / 1024 },
+                { label: 'Megabytes (MB)', value: totalMB },
+                { label: 'Gigabytes (GB)', value: totalMB / 1024 },
+                { label: 'Terabytes (TB)', value: totalMB / (1024 * 1024) }
+            ];
+
+            const grid = document.getElementById('unit-results-grid');
+            grid.innerHTML = results.map(r => `
+                <div class="bg-cyber-bg border border-cyber-border rounded-xl p-3 text-center">
+                    <div class="text-[11px] text-slate-400 font-medium">${r.label}</div>
+                    <div class="font-mono font-bold text-sm sm:text-base text-white mt-1 truncate" title="${r.value}">
+                        ${formatSmartNumber(r.value)}
+                    </div>
+                </div>
+            `).join('');
+
+            // Comparativa cotidiana dinámica
+            const compEl = document.getElementById('real-world-comparison');
+            if (totalBytes <= 0) {
+                compEl.textContent = 'Introduce una cantidad mayor que 0 para comparar.';
+            } else if (totalBytes < 1024) {
+                compEl.textContent = `✍️ Equivale a escribir unas ${Math.max(1, Math.round(totalBytes))} letras de texto.`;
+            } else if (totalMB < 4) {
+                const kb = totalBytes / 1024;
+                compEl.textContent = `📄 Equivale a unos ${Math.max(1, Math.round(kb / 2))} mensajes largos de WhatsApp.`;
+            } else if (totalMB < 1024) {
+                const songs = Math.round(totalMB / 4);
+                compEl.textContent = `🎵 Equivale aproximadamente a ${songs} ${songs === 1 ? 'canción' : 'canciones'} en MP3.`;
+            } else if (totalMB < 1024 * 50) {
+                const movies = (totalMB / 3500).toFixed(1);
+                compEl.textContent = `🎬 Equivale aproximadamente a ${movies} películas en calidad HD.`;
+            } else {
+                const games = Math.round(totalMB / (60 * 1024));
+                compEl.textContent = `🎮 Equivale a instalar unos ${Math.max(1, games)} videojuegos grandes (de 60 GB).`;
+            }
+        }
+
+        // =====================================================================
+        // SECCIÓN 3: LABORATORIO DECIMAL <-> BINARIO PASO A PASO
+        // =====================================================================
+        function updateBinToDecLab() {
+            const inputEl = document.getElementById('bin-to-dec-input');
+            // Limpiar caracteres que no sean 0 o 1
+            let cleanBin = inputEl.value.replace(/[^01]/g, '');
+            if (cleanBin !== inputEl.value) {
+                inputEl.value = cleanBin;
+                showToast('En binario solo puedes escribir ceros (0) y unos (1)', '⚠️');
+            }
+
+            // Rellenar con ceros a la izquierda hasta 8 bits para la tabla visual
+            const padded = cleanBin.padStart(8, '0');
+            const bitsArr = padded.split('').map(Number);
+
+            const tbody = document.getElementById('bin-table-body');
+            let bitRow = '<tr class="border-b border-slate-800">';
+            let prodRow = '<tr>';
+
+            let steps = [];
+            let sum = 0;
+
+            bitsArr.forEach((b, idx) => {
+                const w = bitWeights[idx];
+                const isUsed = idx >= (8 - cleanBin.length) && cleanBin.length > 0;
+                bitRow += `<td class="py-2 font-bold text-base ${b === 1 ? 'text-emerald-400 bg-emerald-500/10' : (isUsed ? 'text-slate-300' : 'text-slate-600')}">${b}</td>`;
+                prodRow += `<td class="py-1.5 text-[11px] ${b === 1 ? 'text-amber-300 font-bold' : 'text-slate-600'}">${b === 1 ? w : 0}</td>`;
+
+                if (isUsed) {
+                    steps.push(`${b}×${w}`);
+                    if (b === 1) sum += w;
+                }
+            });
+
+            bitRow += '</tr>';
+            prodRow += '</tr>';
+            tbody.innerHTML = bitRow + prodRow;
+
+            document.getElementById('bin-lab-steps').textContent = steps.length > 0 ? steps.join(' + ') : 'Escribe un número binario arriba';
+            document.getElementById('bin-lab-result').textContent = sum;
+        }
+
+        function updateDecToBinLab() {
+            const inputEl = document.getElementById('dec-to-bin-input');
+            let num = parseInt(inputEl.value, 10);
+            const stepsContainer = document.getElementById('dec-lab-steps');
+            const resultEl = document.getElementById('dec-lab-result');
+
+            if (isNaN(num) || num < 0) {
+                stepsContainer.innerHTML = '<div class="text-slate-400">Introduce un número entero positivo.</div>';
+                resultEl.textContent = '0';
+                return;
+            }
+            if (num > 255) {
+                num = 255;
+                inputEl.value = 255;
+                showToast('Para visualizarlo en 1 byte (8 bits), el máximo aquí es 255', 'ℹ️');
+            }
+
+            if (num === 0) {
+                stepsContainer.innerHTML = `
+                    <div class="flex items-center justify-between bg-slate-800/70 px-3 py-2 rounded-lg">
+                        <span>0 ÷ 2 = Cociente <strong class="text-white">0</strong></span>
+                        <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold">Resto: 0</span>
+                    </div>`;
+                resultEl.textContent = '0';
+                return;
+            }
+
+            let current = num;
+            let divisions = [];
+            while (current > 0) {
+                const quotient = Math.floor(current / 2);
+                const remainder = current % 2;
+                divisions.push({ dividend: current, quotient, remainder });
+                current = quotient;
+            }
+
+            stepsContainer.innerHTML = divisions.map((d, index) => `
+                <div class="flex items-center justify-between bg-slate-800/70 border border-slate-700/60 px-3 py-1.5 rounded-lg">
+                    <div>
+                        <span class="text-slate-400 text-xs mr-1.5">${index + 1}.</span>
+                        <strong class="text-white">${d.dividend}</strong> ÷ 2 = <span class="text-violet-300 font-bold">${d.quotient}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded font-bold ${d.remainder === 1 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-700 text-slate-300'}">
+                            Resto: ${d.remainder}
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+
+            const binaryString = divisions.map(d => d.remainder).reverse().join('');
+            resultEl.textContent = binaryString;
+        }
+
+        // =====================================================================
+        // SECCIÓN 4: ZONA DE PRÁCTICA / MINI-RETOS INTERACTIVOS
+        // =====================================================================
+        let currentMode = 1;
+        let ch1Target = 42;
+        let ch1Bits = [0, 0, 0, 0, 0, 0, 0, 0];
+
+        let ch2Data = {};
+        let ch3Index = 0;
+
+        const unitQuizBank = [
+            {
+                q: '¿Cuántos bits forman un Cuarteto (Nibble)?',
+                options: ['2 bits', '4 bits', '8 bits', '16 bits'],
+                correct: 1,
+                exp: 'Un cuarteto (o nibble) es la agrupación de 4 bits, exactamente medio Byte.'
+            },
+            {
+                q: '¿Cuántos cuartetos hacen falta para formar 1 Byte (Octeto)?',
+                options: ['2 cuartetos', '4 cuartetos', '8 cuartetos', '10 cuartetos'],
+                correct: 0,
+                exp: 'Como 1 cuarteto son 4 bits y 1 octeto son 8 bits, 2 cuartetos = 1 octeto (Byte).'
+            },
+            {
+                q: '¿Cuál es la unidad mínima de información en un ordenador?',
+                options: ['El Byte', 'El Kilobyte', 'El Bit', 'El Hercio'],
+                correct: 2,
+                exp: 'El Bit (Binary Digit) es la unidad mínima y solo puede valer 0 o 1.'
+            },
+            {
+                q: 'En informática tradicional, ¿cuántos Megabytes (MB) son 1 Gigabyte (GB)?',
+                options: ['100 MB', '512 MB', '1000 MB', '1024 MB'],
+                correct: 3,
+                exp: 'Al usar potencias de 2 (2¹⁰ = 1024), 1 GB equivale a 1024 MB.'
+            },
+            {
+                q: 'Tienes una canción en MP3 que ocupa unos 4 MB. ¿Cuántos Kilobytes (KB) son aproximadamente?',
+                options: ['40 KB', '400 KB', '4.096 KB', '40.000 KB'],
+                correct: 2,
+                exp: '4 MB × 1024 KB/MB = 4.096 KB.'
+            },
+            {
+                q: '¿Qué unidad de medida es MAYOR?',
+                options: ['500 Gigabytes (GB)', '1 Terabyte (TB)', '50.000 Megabytes (MB)', '1.000 Kilobytes (KB)'],
+                correct: 1,
+                exp: '1 Terabyte equivale a 1.024 Gigabytes, por lo que es mayor que 500 GB.'
+            }
+        ];
+
+        function selectChallengeMode(mode) {
+            currentMode = mode;
+            document.getElementById('challenge-feedback').classList.add('hidden');
+
+            [1, 2, 3].forEach(m => {
+                const btn = document.getElementById(`mode-btn-${m}`);
+                const panel = document.getElementById(`challenge-panel-${m}`);
+                if (m === mode) {
+                    btn.className = 'mode-card text-left p-4 rounded-2xl border-2 border-cyan-500 bg-cyan-950/20 transition cursor-pointer';
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.className = 'mode-card text-left p-4 rounded-2xl border border-cyber-border bg-cyber-card hover:border-slate-600 transition cursor-pointer';
+                    panel.classList.add('hidden');
+                }
+            });
+
+            if (mode === 1) newChallenge1();
+            if (mode === 2) newChallenge2();
+            if (mode === 3) renderChallenge3();
+        }
+
+        function showFeedback(isSuccess, text) {
+            const box = document.getElementById('challenge-feedback');
+            const txtEl = document.getElementById('challenge-feedback-text');
+            box.classList.remove('hidden', 'bg-emerald-950/50', 'border-emerald-500/50', 'text-emerald-200', 'bg-rose-950/50', 'border-rose-500/50', 'text-rose-200');
+            
+            if (isSuccess) {
+                box.classList.add('bg-emerald-950/50', 'border-emerald-500/50', 'text-emerald-200');
+                txtEl.innerHTML = `🎉 <strong>¡Genial!</strong> ${text}`;
+            } else {
+                box.classList.add('bg-rose-950/50', 'border-rose-500/50', 'text-rose-200');
+                txtEl.innerHTML = `❌ <strong>¡Casi!</strong> ${text}`;
+            }
+        }
+
+        function nextCurrentChallenge() {
+            document.getElementById('challenge-feedback').classList.add('hidden');
+            if (currentMode === 1) newChallenge1();
+            if (currentMode === 2) newChallenge2();
+            if (currentMode === 3) {
+                ch3Index = (ch3Index + 1) % unitQuizBank.length;
+                renderChallenge3();
+            }
+        }
+
+        // --- RETO 1 ---
+        function newChallenge1() {
+            ch1Target = Math.floor(Math.random() * 254) + 1;
+            ch1Bits = [0, 0, 0, 0, 0, 0, 0, 0];
+            document.getElementById('ch1-target').textContent = ch1Target;
+            document.getElementById('challenge-feedback').classList.add('hidden');
+            renderChallenge1Bits();
+        }
+
+        function renderChallenge1Bits() {
+            const grid = document.getElementById('ch1-bits-grid');
+            const showWeights = document.getElementById('ch1-show-weights').checked;
+            grid.innerHTML = '';
+
+            let currentSum = 0;
+            ch1Bits.forEach((bit, idx) => {
+                const w = bitWeights[idx];
+                if (bit === 1) currentSum += w;
+                const isOn = bit === 1;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => {
+                    ch1Bits[idx] = ch1Bits[idx] === 1 ? 0 : 1;
+                    renderChallenge1Bits();
+                };
+                btn.className = `flex flex-col items-center p-2.5 rounded-xl border transition cursor-pointer ${
+                    isOn ? 'bg-emerald-950/40 border-emerald-400' : 'bg-cyber-bg border-slate-800 hover:border-slate-600'
+                }`;
+                btn.innerHTML = `
+                    <span class="text-xs font-mono font-bold ${showWeights ? (isOn ? 'text-emerald-300' : 'text-slate-400') : 'invisible'}">${w}</span>
+                    <div class="my-1.5 w-9 h-9 rounded-full flex items-center justify-center font-mono font-extrabold ${
+                        isOn ? 'bit-bulb-on text-slate-950' : 'bit-bulb-off text-slate-500'
+                    }">${bit}</div>
+                `;
+                grid.appendChild(btn);
+            });
+
+            document.getElementById('ch1-current-sum').textContent = currentSum;
+        }
+
+        function checkChallenge1() {
+            const currentSum = ch1Bits.reduce((acc, b, i) => acc + (b === 1 ? bitWeights[i] : 0), 0);
+            if (currentSum === ch1Target) {
+                addScore(10);
+                showFeedback(true, `Has formado el ${ch1Target} en binario (${ch1Bits.join('')}). +10 puntos.`);
+            } else {
+                resetStreak();
+                const diff = ch1Target - currentSum;
+                showFeedback(false, `Tu combinación suma ${currentSum}, pero buscamos el ${ch1Target} (${diff > 0 ? 'te faltan ' + diff : 'te pasas por ' + Math.abs(diff)}).`);
+            }
+        }
+
+        // --- RETO 2 ---
+        function newChallenge2() {
+            document.getElementById('challenge-feedback').classList.add('hidden');
+            document.getElementById('ch2-hint-box').classList.add('hidden');
+            document.getElementById('ch2-answer-input').value = '';
+
+            const isBinToDec = Math.random() > 0.5;
+            const num = Math.floor(Math.random() * 62) + 2; // Números manejables de 2 a 63 (6 bits)
+            const binStr = num.toString(2);
+
+            if (isBinToDec) {
+                ch2Data = {
+                    type: 'bin2dec',
+                    answer: num.toString(),
+                    hint: `Pesos de derecha a izquierda (1, 2, 4, 8, 16, 32): suma los pesos donde hay un 1 en ${binStr}.`
+                };
+                document.getElementById('ch2-type-badge').textContent = 'BINARIO ➡️ DECIMAL';
+                document.getElementById('ch2-question').innerHTML = `Convierte el número binario <span class="font-mono text-cyan-400 bg-slate-900 px-2.5 py-0.5 rounded-lg">${binStr}</span> a Decimal:`;
+            } else {
+                ch2Data = {
+                    type: 'dec2bin',
+                    answer: binStr,
+                    hint: `Divide ${num} sucesivamente entre 2 y lee los restos de abajo hacia arriba.`
+                };
+                document.getElementById('ch2-type-badge').textContent = 'DECIMAL ➡️ BINARIO';
+                document.getElementById('ch2-question').innerHTML = `Convierte el número decimal <span class="font-mono text-amber-400 bg-slate-900 px-2.5 py-0.5 rounded-lg">${num}</span> a Binario:`;
+            }
+        }
+
+        function showChallenge2Hint() {
+            const box = document.getElementById('ch2-hint-box');
+            box.textContent = '💡 Pista: ' + ch2Data.hint;
+            box.classList.remove('hidden');
+        }
+
+        function checkChallenge2() {
+            const raw = document.getElementById('ch2-answer-input').value.trim();
+            if (!raw) return;
+            // Normalizar ceros a la izquierda en binario
+            const userAns = ch2Data.type === 'dec2bin' ? raw.replace(/^0+/, '') || '0' : parseInt(raw, 10).toString();
+
+            if (userAns === ch2Data.answer) {
+                addScore(15);
+                showFeedback(true, `¡Respuesta exacta (${ch2Data.answer})! +15 puntos.`);
+            } else {
+                resetStreak();
+                showFeedback(false, `Tu respuesta (${raw}) no es correcta. La solución era ${ch2Data.answer}.`);
+            }
+        }
+
+        // --- RETO 3 ---
+        function renderChallenge3() {
+            document.getElementById('challenge-feedback').classList.add('hidden');
+            const item = unitQuizBank[ch3Index];
+            document.getElementById('ch3-counter').textContent = `Pregunta ${ch3Index + 1} de ${unitQuizBank.length}`;
+            document.getElementById('ch3-question').textContent = item.q;
+
+            const optsContainer = document.getElementById('ch3-options');
+            optsContainer.innerHTML = item.options.map((opt, idx) => `
+                <button onclick="checkChallenge3(${idx})" class="text-left p-4 rounded-xl bg-cyber-bg border border-cyber-border hover:border-emerald-400 hover:bg-emerald-950/20 text-sm font-semibold text-white transition cursor-pointer">
+                    <span class="font-mono text-emerald-400 mr-2">${['A)', 'B)', 'C)', 'D)'][idx]}</span> ${opt}
+                </button>
+            `).join('');
+        }
+
+        function checkChallenge3(selectedIdx) {
+            const item = unitQuizBank[ch3Index];
+            if (selectedIdx === item.correct) {
+                addScore(10);
+                showFeedback(true, `${item.exp} (+10 puntos)`);
+            } else {
+                resetStreak();
+                showFeedback(false, `La respuesta correcta era "${item.options[item.correct]}". ${item.exp}`);
+            }
+        }
+
+        // --- INICIALIZACIÓN AL CARGAR LA PÁGINA ---
+        window.addEventListener('DOMContentLoaded', () => {
+            renderSimulator();
+            renderUnitsCards();
+            updateUnitConverter();
+            updateBinToDecLab();
+            updateDecToBinLab();
+            newChallenge1();
+        });
+    </script>
+</body>
+</html>
